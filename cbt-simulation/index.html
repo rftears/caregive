@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>요양보호사 CBT 시뮬레이션 (연습용)</title>
+<link rel="icon" href="data:,">
+<!-- =========================================================================
+     요양보호사 CBT 실전 시뮬레이션 (처음부터 연습용) · 단일 HTML
+     -------------------------------------------------------------------------
+     - 외부 파일/네트워크 없이 이 파일 하나로 동작합니다 (file://, content://, HTTPS 모두).
+     - 국시원 공식 화면이 아닌 '연습용 시뮬레이션'이며, 예시 5문항도 조작 연습을 위해
+       새로 만든 것입니다.
+     - 화면 구성:
+         #pane-login  응시자 신분확인 입력/체크
+         #pane-guide  안내 7쪽 (시험안내·사용법·예제풀이·시간표·교시대기)
+         #pane-exam   실전 CBT 화면 (예시 5문항, OMR, 타이머)
+         #pane-done   완료 화면 (연습한 조작 목록)
+     - 가로: 1600x900 고정 스테이지를 창 크기에 맞춰 확대/축소(검은 레터박스).
+       세로: 스크롤 가능한 반응형 배치.
+     ========================================================================= -->
+<style>
+:root{
+  --navy:#17335a;
+  --navy2:#1f4272;
+  --blue:#2563eb;
+  --blue-d:#1d4ed8;
+  --sky:#0ea5e9;
+  --sky-bg:#dceeff;
+  --ink:#16233a;
+  --ink2:#475569;
+  --muted:#64748b;
+  --line:#cbd5e1;
+  --line2:#e2e8f0;
+  --bg:#eef2f7;
+  --panel:#ffffff;
+  --amber:#b45309;
+  --amber-bg:#fef3c7;
+  --amber-line:#f5c16c;
+  --red:#c62828;
+  --red-bg:#fdecec;
+  --green:#15803d;
+  --green-bg:#e7f6ec;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:#000;color:var(--ink);
+  font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Nanum Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+h1,h2,h3,h4{margin:0}
+p{margin:0}
+[hidden]{display:none !important}
+
+/* =========================================================================
+   1. 전체 스테이지 (가로 1600x900 고정 · 검은 레터박스)
+   ========================================================================= */
+#app{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;background:#000}
+#stage{
+  position:absolute;left:50%;top:50%;
+  width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(1);
+  transform-origin:center center;
+  background:var(--bg);overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+}
+.pane{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* =========================================================================
+   2. 공통 버튼 / 헤더 / 안내 말풍선
+   ========================================================================= */
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:8px 14px;border-radius:9px;font-weight:700;font-size:14.5px;
+  cursor:pointer;white-space:nowrap;line-height:1.25;font-family:inherit;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
+}
+.btn:hover{background:#f4f8fd;border-color:#aebfd6}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.navy:hover{background:var(--navy2);border-color:var(--navy2)}
+.btn.amber-outline{background:#fffbeb;border-color:#f0c36d;color:#8a4b00}
+.btn.amber-outline:hover{background:#fef3c7;border-color:#e3a93a}
+.btn.active{background:#e0edff;border-color:var(--blue);color:var(--blue-d);box-shadow:inset 0 0 0 1px var(--blue)}
+.btn.hd{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.38);color:#fff;padding:7px 12px;border-radius:8px;font-size:13.5px;font-weight:700}
+.btn.hd:hover{background:rgba(255,255,255,.22)}
+.btn.big{padding:13px 26px;font-size:19px;border-radius:12px}
+.btn.xl{padding:16px 34px;font-size:24px;border-radius:14px}
+
+.topbar{
+  flex:0 0 56px;height:56px;background:linear-gradient(180deg,#1c3d68,#17335a);
+  color:#fff;display:flex;align-items:center;gap:10px;padding:0 18px;
+  border-bottom:1px solid #0f2442;
+}
+.tb-logo{
+  width:40px;height:40px;border-radius:9px;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;letter-spacing:.5px;color:#fff;flex:0 0 auto;
+}
+.tb-title{font-size:18.5px;font-weight:800;letter-spacing:-.3px;line-height:1.2;white-space:nowrap}
+.sim-badge{
+  display:inline-block;margin-left:8px;vertical-align:2px;
+  background:#ffd66b;color:#4a3100;font-size:11.5px;font-weight:800;
+  padding:2px 8px;border-radius:999px;letter-spacing:0;
+}
+.tb-spacer{flex:1 1 auto}
+.tb-right{display:flex;align-items:center;gap:8px}
+
+.hint-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:7px 18px;background:#e5f1ff;border-bottom:1px solid #b9d5fb;
+  color:#123e6e;font-size:14.5px;font-weight:700;line-height:1.35;
+}
+.hint-bar .hico{flex:0 0 auto;font-size:16px;line-height:1}
+.hint-text{flex:1 1 auto}
+
+/* =========================================================================
+   3. 첫 화면: 응시자 신분확인
+   ========================================================================= */
+.login-body{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 24px}
+.login-card{
+  width:1180px;max-width:100%;display:grid;grid-template-columns:1.08fr .92fr;
+  background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 12px 32px rgba(15,30,55,.10);
+}
+.lc-left{padding:24px 30px 22px}
+.lc-right{padding:24px 28px;background:#f4f8fd;border-left:1px solid #dbe3ee}
+.lc-title{font-size:23px;font-weight:800;color:var(--navy);letter-spacing:-.3px}
+.lc-sub{font-size:14px;color:var(--ink2);margin-top:4px}
+.seat-row{display:flex;align-items:center;gap:14px;margin-top:12px}
+.seat-label{font-size:14.5px;font-weight:800;color:#3b4c63}
+.seat-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:96px;height:58px;padding:0 16px;background:var(--navy);color:#fff;
+  font-size:36px;font-weight:900;border-radius:12px;letter-spacing:1px;
+}
+.frow{margin-top:10px}
+.flabel{display:block;font-size:14.5px;font-weight:800;color:#3b4c63;margin-bottom:4px}
+.flabel small{font-weight:600;color:var(--muted);font-size:12.5px;margin-left:6px}
+.finput{
+  width:100%;height:48px;border:1.5px solid #b8c5d8;border-radius:10px;
+  padding:0 14px;font-size:22px;font-weight:800;color:var(--ink);
+  background:#fff;font-family:inherit;letter-spacing:.4px;
+}
+.finput:focus{outline:2px solid #93c5fd;outline-offset:1px;border-color:var(--blue)}
+.finput::placeholder{color:#9aa8bb;font-weight:600;font-size:18px}
+
+.chk-box{
+  display:flex;align-items:flex-start;gap:12px;margin-top:12px;
+  padding:12px 14px;background:#f4f9ff;border:1.5px solid #b9d5fb;
+  border-radius:12px;cursor:pointer;font-size:16.5px;font-weight:700;
+  color:#12345f;line-height:1.4;
+}
+.chk-box input{flex:0 0 auto;width:24px;height:24px;margin:1px 0 0;accent-color:#2563eb;cursor:pointer}
+.chk-box.checked{background:#e0f0ff;border-color:var(--blue)}
+.chk-box.attention{animation:shake .45s;border-color:#e08a00;background:#fff7e6}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+.wait-note{
+  display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;
+  background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;
+  color:#6b4300;font-size:15px;font-weight:700;
+}
+.login-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+#btn-confirm{min-width:200px;height:52px;font-size:21px}
+#btn-autofill{height:46px}
+.login-tip{margin-top:10px;font-size:13.5px;font-weight:700;color:#a11a1a}
+
+.lc-right h3{font-size:19px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.how-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.how-item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #d5e1f1;border-radius:12px;padding:11px 12px}
+.how-n{
+  flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+  font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;
+}
+.how-item b{font-size:16px;display:block;color:#14243d}
+.how-item span{font-size:14.5px;color:var(--ink2);display:block;margin-top:1px}
+.sim-note{
+  margin-top:12px;font-size:12.5px;color:#5b6b82;line-height:1.55;
+  background:#fff;border:1px dashed #b9c6da;border-radius:10px;padding:10px 12px;
+}
+
+/* =========================================================================
+   4. 안내 7쪽 (탭 + 페이지)
+   ========================================================================= */
+.guide-tabs{
+  flex:0 0 50px;height:50px;background:#dde6f1;border-bottom:1px solid var(--line);
+  display:flex;padding:0 18px;gap:4px;
+}
+.gtab{
+  flex:1 1 0;border:0;background:transparent;font-size:16.5px;font-weight:800;
+  color:#51647e;cursor:pointer;border-bottom:3px solid transparent;
+  padding:0 6px;font-family:inherit;white-space:nowrap;
+}
+.gtab:hover{background:rgba(255,255,255,.55);color:var(--navy)}
+.gtab.active{background:#fff;color:var(--navy);border-bottom-color:var(--blue)}
+
+.guide-body{flex:1 1 auto;min-height:0;padding:12px 22px 0;display:flex}
+.guide-card{
+  flex:1 1 auto;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:16px 28px;overflow:hidden;min-height:0;
+}
+.guide-page{height:100%;display:flex;flex-direction:column}
+.gp-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.gp-pill{font-size:12px;font-weight:800;color:#1d4ed8;background:#e0edff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.gp-head h2{font-size:23px;font-weight:800;color:var(--navy);letter-spacing:-.3px}
+.gp-lead{margin-top:8px;font-size:16.5px;color:#334155;font-weight:600;line-height:1.55}
+
+.info-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.info-item{display:flex;gap:12px;align-items:flex-start;background:#f7faff;border:1px solid #d7e3f2;border-radius:12px;padding:11px 14px}
+.info-ico{
+  flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#e0edff;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.info-item > div > b{font-size:17px;color:#132a4a;display:block}
+.info-item p{margin-top:2px;font-size:15px;color:#3d4f66;line-height:1.5}
+.info-item p b{display:inline;font-size:inherit;color:#132a4a}
+
+.guide-body .chk-box{flex:0 0 auto;margin-top:14px}
+
+.pledge-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pledge-ico{font-size:48px;line-height:1}
+.pledge-lead{margin-top:8px;font-size:18px;font-weight:800;color:var(--navy)}
+.pledge-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:900px}
+.pledge-list li{
+  background:#f7faff;border:1px solid #d7e3f2;border-radius:12px;padding:12px 18px;
+  font-size:17px;font-weight:700;color:#1e3350;text-align:left;
+}
+.pledge-wrap .chk-box{width:100%;max-width:900px;margin-top:14px;font-size:18px}
+
+.usage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.usage-card{border:1px solid #d5e1f1;background:#f8fbff;border-radius:12px;padding:11px 13px}
+.usage-ico{font-size:22px;line-height:1.2}
+.usage-card b{display:block;font-size:16.5px;color:#132a4a;margin-top:2px}
+.usage-card p{margin-top:3px;font-size:14.5px;color:#3d4f66;line-height:1.5}
+.usage-note{margin-top:10px;font-size:14.5px;color:#3d4f66;font-weight:600}
+
+.practice-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.practice-item{display:flex;align-items:center;gap:12px;border:1px solid #d5e1f1;border-radius:11px;padding:8px 14px;background:#f8fbff}
+.pi-num{
+  flex:0 0 auto;width:54px;height:30px;border-radius:8px;background:var(--navy);color:#fff;
+  font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;
+}
+.pi-t{flex:0 0 190px;font-size:16px;color:#132a4a}
+.pi-d{flex:1 1 auto;font-size:15px;color:#3d4f66}
+.practice-note{margin-top:10px;font-size:14.5px;color:#5b6b82;font-weight:600}
+
+.sched-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px}
+.sched-table th,.sched-table td{border:1px solid var(--line);padding:8px 16px;text-align:left}
+.sched-table th{background:#eef4fb;color:#1c3d68;font-weight:800;width:36%}
+.sched-table td{font-weight:700;color:#16233a}
+.sched-note{margin-top:10px;font-size:13px;color:#5b6b82}
+
+.wait-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.wait-ico{font-size:50px;line-height:1}
+.wait-title{font-size:26px;font-weight:800;color:var(--navy)}
+.wait-desc{max-width:780px;font-size:15.5px;color:#3d4f66;line-height:1.55}
+.wait-btns{display:flex;gap:12px;margin-top:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+#btn-start-exam{min-width:320px;height:68px;font-size:26px;border-radius:16px}
+#btn-start-count{height:48px}
+.wait-count{font-size:17px;font-weight:800;color:var(--blue-d)}
+.wait-note{font-size:13px;color:#5b6b82;margin-top:4px}
+
+.guide-prompt{
+  flex:0 0 auto;margin:8px 22px 0;padding:8px 14px;border-radius:10px;
+  background:#fff3d6;border:1.5px solid #eab54a;color:#7a4a00;
+  font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;
+}
+.guide-foot{
+  flex:0 0 62px;height:62px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 24px;gap:12px;
+}
+.gf-side{display:flex;min-width:0}
+.gf-right{justify-content:flex-end}
+.guide-foot .btn{min-width:150px;height:46px;font-size:17px}
+.gpage-ind{font-size:18px;font-weight:800;color:var(--navy);text-align:center;white-space:nowrap}
+
+/* =========================================================================
+   5. 실전 시험 화면
+   ========================================================================= */
+.exam-top{
+  flex:0 0 56px;height:56px;background:linear-gradient(180deg,#1c3d68,#17335a);
+  color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;
+  border-bottom:1px solid #0f2442;overflow:hidden;
+}
+.ex-title{line-height:1.15;min-width:0}
+.ex-title1{font-size:16.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.ex-title2{font-size:11px;color:rgba(255,255,255,.74);font-weight:700;margin-top:2px;white-space:nowrap}
+.seat-chip{
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:4px 12px;height:40px;flex:0 0 auto;
+}
+.seat-chip span{font-size:12px;color:rgba(255,255,255,.78);font-weight:700}
+.seat-chip b{font-size:21px;font-weight:900;letter-spacing:1px}
+.timer-pill{
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:5px 12px;height:42px;flex:0 0 auto;
+}
+.timer-pill .tp-l{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.80);white-space:nowrap}
+.timer-pill .tp-v{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.timer-pill.main{background:rgba(14,165,233,.30);border-color:rgba(125,211,252,.6)}
+.timer-pill.main .tp-v{font-size:23px}
+.timer-pill.low{background:rgba(245,158,11,.38);border-color:#fcd34d}
+.timer-pill.danger{background:#b91c1c;border-color:#ef4444}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+.timer-pill.danger{animation:pulseRed 1s infinite}
+
+.exam-tools{
+  flex:0 0 46px;height:46px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;padding:0 16px;font-size:13px;
+  white-space:nowrap;overflow:hidden;
+}
+.tool-label{font-weight:800;color:#475569;font-size:12.5px;margin-left:2px}
+.seg{display:flex;border:1px solid #b8c5d8;border-radius:9px;overflow:hidden;flex:0 0 auto}
+.seg-btn{
+  border:0;border-right:1px solid #cbd5e1;background:#fff;padding:0 12px;
+  font-size:13.5px;font-weight:800;color:#334155;cursor:pointer;height:32px;font-family:inherit;white-space:nowrap;
+}
+.seg-btn:last-child{border-right:0}
+.seg-btn:hover:not(.active){background:#eef4fb}
+.seg-btn.active{background:var(--blue);color:#fff}
+.tool-sep{width:1px;height:24px;background:#d5dde8;margin:0 4px;flex:0 0 auto}
+.tool-btn{height:32px;padding:0 10px;font-size:13px}
+.status-chip{
+  font-size:12.5px;font-weight:800;color:#1e3a5f;background:#eef4fb;
+  border:1px solid #d3dfee;border-radius:999px;padding:4px 10px;flex:0 0 auto;
+}
+
+.exam-body{
+  flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;
+  gap:12px;padding:12px 16px;overflow:hidden;
+}
+.q-pane{min-width:0;min-height:0;display:flex}
+#q-cards{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+#q-pane.two #q-cards{display:grid;grid-template-columns:1fr 1fr}
+.q-card{
+  flex:1 1 auto;min-width:0;min-height:0;background:#fff;border:1px solid var(--line);
+  border-radius:12px;display:flex;flex-direction:column;overflow:hidden;cursor:default;
+}
+.q-card.current{border-color:#7fb0f5;box-shadow:0 0 0 2px rgba(37,99,235,.12)}
+.q-head{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 14px;
+  border-bottom:1px solid var(--line2);background:#f8fafc;min-width:0;
+}
+.q-idx{font-size:15px;font-weight:800;color:var(--navy);white-space:nowrap}
+.q-idx b{font-size:19px;font-weight:900;color:var(--blue-d)}
+.q-tag{
+  font-size:12px;font-weight:800;color:#1d4ed8;background:#e0edff;border-radius:999px;
+  padding:2px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+.q-flag-badge{
+  font-size:12px;font-weight:800;color:#92400e;background:var(--amber-bg);
+  border:1px solid var(--amber-line);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:0 0 auto;
+}
+.q-flag-btn{
+  margin-left:auto;flex:0 0 auto;border:1.5px solid #cbd5e1;background:#fff;color:#475569;
+  border-radius:8px;padding:0 10px;height:32px;font-size:12.5px;font-weight:800;
+  cursor:pointer;white-space:nowrap;font-family:inherit;
+}
+.q-flag-btn:hover{border-color:#f0b44c;background:#fffbeb}
+.q-flag-btn.on{background:#fef3c7;border-color:#e59a0b;color:#92400e;box-shadow:inset 0 0 0 1px #e59a0b}
+
+.q-stem{flex:0 0 auto;padding:12px 16px 8px;font-weight:800;color:#14243d;line-height:1.5;letter-spacing:-.1px;word-break:keep-all}
+.choices{
+  flex:1 1 auto;min-height:0;margin:0;padding:2px 12px 10px;list-style:none;
+  display:flex;flex-direction:column;gap:7px;overflow:auto;
+}
+.choice{
+  display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;
+  cursor:pointer;color:#1e293b;line-height:1.42;font-family:inherit;
+  transition:background .1s,border-color .1s,box-shadow .1s;word-break:keep-all;
+}
+.choice:hover{border-color:#8fb6ee;background:#f5faff}
+.choice .num{flex:0 0 auto;font-weight:700;color:#334155}
+.choice .txt{flex:1 1 auto;min-width:0}
+.choice.selected{
+  background:var(--sky-bg);border-color:var(--blue);
+  box-shadow:inset 0 0 0 1px var(--blue);color:#0b2c5e;font-weight:800;
+}
+.choice.selected .num{color:var(--blue-d)}
+
+/* 글자 크기 80 / 100 / 125% */
+.fs-80 .q-stem{font-size:15.5px}
+.fs-80 .choice{font-size:14.5px}
+.fs-80 .choice .num{font-size:16px}
+.fs-100 .q-stem{font-size:20px}
+.fs-100 .choice{font-size:18px}
+.fs-100 .choice .num{font-size:20px}
+.fs-125 .q-stem{font-size:24px;padding:11px 15px 7px}
+.fs-125 .choice{font-size:21.5px;padding:7px 11px}
+.fs-125 .choice .num{font-size:24px}
+
+/* OMR 답안 표기란 */
+.omr{
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.omr-head{padding:10px 14px 8px;border-bottom:1px solid var(--line2);background:#f8fafc}
+.omr-title{font-size:17px;font-weight:800;color:var(--navy);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.omr-title small{font-size:11.5px;font-weight:700;color:#5b6b82;white-space:nowrap}
+.omr-who{
+  padding:6px 14px;background:#f1f6fd;border-bottom:1px solid #dbe6f4;
+  font-size:12.5px;font-weight:700;color:#33517a;display:flex;justify-content:space-between;gap:8px;
+}
+.omr-table-wrap{padding:8px 8px 0;overflow:auto;min-height:0}
+.omr-table{width:100%;border-collapse:separate;border-spacing:0 5px;table-layout:fixed}
+.omr-table th{font-size:11px;font-weight:800;color:#64748b;padding:2px 0;text-align:center}
+.omr-table td{padding:0;text-align:center;vertical-align:middle}
+.omr-row.current td{background:#eff7ff}
+.omr-numbtn{
+  width:34px;height:34px;border-radius:9px;border:1.5px solid #cbd5e1;background:#fff;
+  font-size:15px;font-weight:900;color:#334155;cursor:pointer;font-family:inherit;
+}
+.omr-numbtn.answered{border-color:#7cc4f5;background:#e0f2fe;color:#0369a1}
+.omr-row.current .omr-numbtn{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.2);color:var(--blue-d)}
+.omr-bub{
+  width:30px;height:30px;border-radius:50%;border:1.5px solid #b8c5d8;background:#fff;
+  color:#475569;font-size:15px;font-weight:800;cursor:pointer;padding:0;line-height:1;font-family:inherit;
+}
+.omr-bub:hover{border-color:#38bdf8;background:#f0faff}
+.omr-bub.selected{background:var(--sky);border-color:#0284c7;color:#fff;box-shadow:0 0 0 3px rgba(14,165,233,.25)}
+.omr-flag{font-size:17px;color:#d97706;font-weight:900;width:26px;display:inline-block;line-height:1}
+.omr-flag.none{color:#cbd5e1}
+.omr-legend{
+  padding:8px 14px;font-size:12px;font-weight:700;color:#51647e;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line2);margin-top:4px;
+}
+.omr-legend .lg-sky{display:inline-flex;align-items:center;gap:5px}
+.omr-legend .lg-dot{width:14px;height:14px;border-radius:50%;background:var(--sky);display:inline-block}
+.omr-tip{
+  margin-top:auto;padding:10px 14px;background:#f8fbff;border-top:1px dashed #cbd5e1;
+  font-size:12.5px;color:#33517a;line-height:1.5;font-weight:600;
+}
+
+/* 하단 버튼 줄 */
+.bottom-bar{
+  flex:0 0 58px;height:58px;background:#fff;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;padding:0 16px;
+}
+.bottom-bar .btn{height:40px;font-size:14px}
+#btn-prev,#btn-next{min-width:108px}
+.bb-center{flex:1 1 auto;display:flex;justify-content:center;gap:8px}
+#btn-submit{min-width:132px;height:42px;font-size:15.5px}
+.bb-center .btn.attn{background:#fff4e5;border-color:#f0b44c;color:#9a3412}
+
+/* =========================================================================
+   6. 완료 화면
+   ========================================================================= */
+.done-body{flex:1 1 auto;min-height:0;padding:14px 24px 0;display:flex}
+.done-card{
+  flex:1 1 auto;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:18px 28px;display:flex;flex-direction:column;overflow:hidden;min-height:0;
+}
+.done-hero{display:flex;align-items:center;gap:16px;flex:0 0 auto}
+.done-check{
+  width:62px;height:62px;border-radius:50%;background:#dcfce7;color:var(--green);
+  font-size:34px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  border:2px solid #86efac;font-weight:900;
+}
+.done-hero h2{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:-.4px}
+.done-hero p{margin-top:2px;font-size:15px;color:var(--ink2);font-weight:600}
+.done-chips{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;flex:0 0 auto}
+.done-chip{
+  background:#f1f6fd;border:1px solid #d3dfee;border-radius:999px;
+  padding:6px 14px;font-size:14px;font-weight:800;color:#1e3a5f;
+}
+.done-chip b{color:var(--blue-d)}
+.done-cols{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:12px}
+.cl-box-wrap{border:1px solid #d5e1f1;border-radius:12px;padding:12px 16px;background:#f8fbff;overflow:auto;min-height:0}
+.cl-title{font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cl-title small{font-size:13px;color:#0369a1;font-weight:800}
+.cl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.cl-item{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:9px;background:#fff;border:1px solid #e2e8f0}
+.cl-item.done{background:#f0fdf4;border-color:#bbf7d0}
+.cl-mark{
+  flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#fff;
+}
+.cl-item.done .cl-mark{background:#16a34a;border-color:#16a34a}
+.cl-item b{font-size:15px;color:#14243d;display:block;line-height:1.3}
+.cl-item small{font-size:11.5px;color:#64748b;display:block;line-height:1.4}
+.cl-item.done b{color:#14532d}
+.cl-item:not(.done) b{color:#64748b}
+.next-box{border:1px dashed #b9c6da;border-radius:12px;padding:12px 16px;background:#fffdf7;overflow:auto;min-height:0}
+.next-box h4{font-size:16px;color:var(--navy);margin-bottom:8px}
+.next-list{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);line-height:1.65}
+.next-box p{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:6px}
+.bonus-line{margin-top:10px !important;font-size:12.5px !important;color:#7a4a00 !important;background:#fff7e0;border:1px solid #f0d08a;border-radius:8px;padding:7px 10px;font-weight:700}
+.done-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px 14px}
+.done-foot .btn{height:50px;font-size:18px;min-width:240px}
+.done-foot small{font-size:12.5px;color:var(--muted)}
+
+/* =========================================================================
+   7. 모달 / 토스트
+   ========================================================================= */
+.modal-backdrop{
+  position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:80;background:rgba(9,20,38,.55);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.modal{
+  width:640px;max-width:100%;max-height:820px;background:#fff;border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;
+}
+.modal.wide{width:780px}
+.modal.narrow{width:520px}
+.modal-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 20px;border-bottom:1px solid var(--line2);background:#f8fafc;
+}
+.modal-head h3{font-size:20px;font-weight:800;color:var(--navy)}
+.modal-x{
+  width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  font-size:16px;font-weight:800;color:#475569;cursor:pointer;flex:0 0 auto;font-family:inherit;
+}
+.modal-x:hover{background:#eef4fb}
+.modal-body{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 22px;font-size:15.5px;line-height:1.55;color:#1e293b}
+.modal-foot{
+  flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;
+  padding:12px 20px;border-top:1px solid var(--line2);background:#f8fafc;flex-wrap:wrap;
+}
+.modal-foot .btn{height:46px;min-width:120px;font-size:16px}
+.modal-sub{font-size:14.5px;color:var(--ink2);font-weight:600;margin-bottom:10px}
+
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 14px}
+.sum-card{border:1px solid #d5e1f1;background:#f8fbff;border-radius:12px;padding:12px 10px;text-align:center}
+.sum-card .sl{font-size:12.5px;font-weight:800;color:#5b6b82}
+.sum-card .sv{font-size:30px;font-weight:900;color:var(--navy);line-height:1.25}
+.sum-card.warn{background:#fff4e5;border-color:#f0b44c}
+.sum-card.warn .sv{color:#c2410c}
+.sum-card.ok .sv{color:var(--green)}
+.modal-msg{background:#eef6ff;border:1px solid #b9d5fb;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;color:#123e6e}
+.modal-warn{background:#fff4e5;border:1px solid #f0b44c;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:800;color:#9a3412;margin-top:10px}
+.modal-small{font-size:13.5px;color:var(--muted);margin-top:10px}
+
+.info-table{width:100%;border-collapse:collapse;font-size:16px}
+.info-table th{width:32%;text-align:left;padding:9px 12px;background:#f1f6fd;border:1px solid #d5e1f1;color:#33517a;font-weight:800}
+.info-table td{padding:9px 12px;border:1px solid #d5e1f1;font-weight:800;color:#14243d;font-size:17px}
+
+.jump-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.jump-btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px 10px;
+  cursor:pointer;font-family:inherit;text-align:center;
+}
+.jump-btn:hover{border-color:var(--blue);background:#f4f9ff}
+.jump-btn .jn{font-size:24px;font-weight:900;color:var(--navy);line-height:1.2;display:block}
+.jump-btn .js{display:block;font-size:11.5px;font-weight:800;margin-top:3px;color:var(--muted)}
+.jump-btn.answered{background:#e8f5ff;border-color:#7cc4f5}
+.jump-btn.answered .js{color:#0369a1}
+.jump-btn.blank .js{color:#b45309}
+.jump-btn.current{box-shadow:0 0 0 2px var(--blue)}
+.list-empty{padding:22px 10px;text-align:center;font-size:16.5px;font-weight:700;color:var(--ink2);line-height:1.6}
+
+.alert-big{text-align:center;padding:6px 0 2px}
+.alert-clock{font-size:54px;line-height:1}
+.alert-num{font-size:30px;font-weight:900;color:var(--navy);margin-top:6px}
+.alert-desc{font-size:17px;font-weight:700;color:#334155;margin-top:8px}
+.alert-note{font-size:13px;color:var(--muted);margin-top:10px}
+
+#toast{
+  position:absolute;left:50%;bottom:76px;transform:translateX(-50%);
+  background:rgba(15,30,55,.93);color:#fff;padding:10px 20px;border-radius:999px;
+  font-size:14.5px;font-weight:700;z-index:120;max-width:90%;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+
+/* =========================================================================
+   8. 세로 모드: 스크롤되는 반응형 레이아웃 (큰 글씨·큰 버튼)
+   ========================================================================= */
+@media (orientation: portrait){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:var(--bg);-webkit-text-size-adjust:100%}
+  body{font-size:16px}
+  #app{position:static;inset:auto;overflow:visible;background:var(--bg);min-height:100vh;min-height:100dvh}
+  #stage{position:static;left:auto;top:auto;width:auto;height:auto;transform:none !important;overflow:visible;background:var(--bg);box-shadow:none}
+  .pane{position:static;inset:auto;overflow:visible;min-height:100vh;min-height:100dvh;height:auto}
+
+  .topbar{flex:none;height:auto;min-height:52px;flex-wrap:wrap;padding:8px 12px;gap:6px 8px}
+  .tb-logo{width:34px;height:34px;font-size:11px}
+  .tb-title{font-size:14px;white-space:normal;flex:1 1 0;min-width:0}
+  .tb-spacer{display:none}
+  .tb-right{flex:1 1 100%;margin-left:0;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+  .btn.hd{padding:7px 10px;font-size:12.5px;min-height:38px}
+  .sim-badge{font-size:10.5px;padding:2px 7px;margin-left:4px;vertical-align:1px}
+  .hint-bar{padding:8px 12px;font-size:13.5px;line-height:1.45;align-items:flex-start}
+  .hint-bar .hico{margin-top:1px}
+
+  /* 첫 화면 */
+  .login-body{display:block;padding:10px}
+  .login-card{width:auto;grid-template-columns:1fr;border-radius:14px}
+  .lc-left{padding:16px 14px}
+  .lc-right{border-left:0;border-top:1px solid #dbe3ee;padding:16px 14px}
+  .lc-title{font-size:20px}
+  .seat-num{font-size:32px;height:52px;min-width:86px}
+  .finput{font-size:20px;height:50px}
+  .chk-box{font-size:15.5px;padding:11px 12px}
+  .chk-box input{width:26px;height:26px}
+  .login-actions{flex-wrap:wrap;gap:8px}
+  #btn-confirm{flex:1 1 100%;height:54px;font-size:21px}
+  #btn-autofill{flex:1 1 100%;height:48px}
+  .login-tip{font-size:13px}
+  .how-item b{font-size:15px}
+  .how-item span{font-size:13px}
+
+  /* 안내 7쪽 */
+  .guide-tabs{flex:none;height:auto;padding:0 4px;overflow-x:auto;gap:0;position:sticky;top:0;z-index:25}
+  .gtab{flex:0 0 auto;padding:11px 8px;font-size:13px}
+  .guide-body{display:block;padding:10px 10px 0}
+  .guide-card{height:auto;overflow:visible;padding:14px 13px;border-radius:12px}
+  .guide-page{height:auto}
+  .gp-head{flex-wrap:wrap;gap:6px 8px}
+  .gp-head h2{font-size:19px;line-height:1.35}
+  .gp-lead{font-size:14.5px}
+  .info-list{grid-template-columns:1fr;gap:8px}
+  .info-item{padding:10px 11px}
+  .info-item b{font-size:15.5px}
+  .info-item p{font-size:13.5px}
+  .guide-body .chk-box{font-size:15.5px}
+  .pledge-wrap .chk-box{font-size:16px}
+  .pledge-list li{font-size:15px;padding:11px 13px}
+  .pledge-lead{font-size:16.5px}
+  .usage-grid{grid-template-columns:1fr;gap:8px}
+  .usage-card b{font-size:15.5px}
+  .usage-card p{font-size:13.5px}
+  .practice-item{flex-wrap:wrap;gap:4px 8px;padding:9px 11px}
+  .pi-t{flex:1 1 auto}
+  .pi-d{flex:1 1 100%;font-size:13.5px}
+  .sched-table{font-size:14.5px}
+  .sched-table th,.sched-table td{padding:8px 10px}
+  .wait-title{font-size:22px}
+  .wait-desc{font-size:14.5px}
+  #btn-start-exam{min-width:0;width:100%;height:62px;font-size:23px}
+  .wait-btns{width:100%;flex-direction:column}
+  #btn-start-count{width:100%;height:48px}
+  .guide-prompt{margin:8px 10px 0;font-size:14px;align-items:flex-start}
+  .guide-foot{
+    position:sticky;bottom:0;z-index:30;flex:none;height:auto;padding:9px 10px;gap:8px;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(10,25,50,.10);
+  }
+  .gf-side .btn{width:100%;flex:none;min-width:0;height:48px;font-size:16px;padding:8px 6px}
+  .gpage-ind{flex:0 0 auto;font-size:16px}
+
+  /* 시험 화면 */
+  .exam-top{flex:none;height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px 8px;overflow:visible}
+  .ex-title{flex:1 1 calc(100% - 44px);min-width:0}
+  .ex-title1{font-size:14px;white-space:normal}
+  .ex-title2{font-size:11px;white-space:normal}
+  .seat-chip{order:1;height:34px;padding:2px 10px}
+  .seat-chip span{display:none}
+  .seat-chip b{font-size:18px}
+  #btn-cand{order:2}
+  .exam-top > .js-hint-toggle{order:3}
+  .exam-top > .js-fs-toggle{order:4}
+  .timer-pill{order:5;height:34px;padding:3px 9px;gap:5px}
+  .timer-pill .tp-v{font-size:15px}
+  .timer-pill.main .tp-v{font-size:18px}
+  .exam-top .btn.hd{min-height:34px;padding:5px 9px;font-size:12px}
+  .exam-tools{flex:none;height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;white-space:normal;overflow:visible}
+  .tool-label{font-size:12px}
+  .tool-sep{display:none}
+  .seg-btn{height:36px;padding:0 10px;font-size:13px}
+  .tool-btn{height:36px;font-size:12.5px;padding:0 9px}
+  .status-chip{display:none}
+  .exam-body{display:flex;flex-direction:column;padding:10px;gap:10px;overflow:visible}
+  .q-pane{display:block}
+  #q-cards{display:flex;flex-direction:column;gap:10px}
+  #q-pane.two #q-cards{display:flex;flex-direction:column;gap:10px}
+  .q-card{flex:none;overflow:visible}
+  .q-head{flex-wrap:wrap;padding:8px 10px;gap:6px}
+  .q-tag{white-space:normal}
+  .q-stem{padding:12px 12px 8px}
+  .choices{overflow:visible;padding:2px 10px 12px}
+  .choice{padding:11px 11px;min-height:50px}
+  .fs-80 .q-stem{font-size:16px}
+  .fs-80 .choice{font-size:15px}
+  .fs-100 .q-stem{font-size:18.5px}
+  .fs-100 .choice{font-size:17px}
+  .fs-125 .q-stem{font-size:22px}
+  .fs-125 .choice{font-size:20.5px}
+  .fs-125 .choice{padding:10px 11px}
+  .omr{flex:none}
+  .omr-table-wrap{overflow:visible}
+  .omr-bub{width:38px;height:38px;font-size:18px}
+  .omr-numbtn{width:40px;height:40px;font-size:17px}
+  .omr-table-wrap{padding:8px 6px 0}
+  .bottom-bar{
+    position:sticky;bottom:0;z-index:35;flex:none;height:auto;flex-wrap:wrap;
+    padding:8px 10px;row-gap:6px;column-gap:6px;
+    box-shadow:0 -2px 10px rgba(10,25,50,.10);
+  }
+  .bottom-bar .btn{height:44px;font-size:14px}
+  #btn-prev{order:1;flex:1 1 26%;min-width:0}
+  #btn-next{order:2;flex:1 1 26%;min-width:0}
+  #btn-submit{order:3;flex:1 1 38%;min-width:0;height:44px;font-size:15px}
+  .bb-center{order:4;flex:1 1 100%;justify-content:space-between;gap:6px}
+  .bb-center .btn{flex:1 1 0;min-width:0;padding:8px 4px;height:42px;font-size:12.5px}
+
+  /* 완료 화면 */
+  .done-body{display:block;padding:10px 10px 0}
+  .done-card{height:auto;overflow:visible;padding:14px 13px;border-radius:12px}
+  .done-hero{gap:12px}
+  .done-check{width:50px;height:50px;font-size:26px}
+  .done-hero h2{font-size:21px}
+  .done-hero p{font-size:13.5px}
+  .done-chips{gap:6px}
+  .done-chip{font-size:12.5px;padding:5px 11px}
+  .done-cols{grid-template-columns:1fr;gap:10px}
+  .cl-box-wrap,.next-box{overflow:visible;padding:10px 11px}
+  .done-foot{flex-wrap:wrap;padding:10px}
+  .done-foot .btn{flex:1 1 100%;min-width:0;height:52px}
+  .done-foot small{flex:1 1 100%;text-align:center}
+  .cl-item b{font-size:14.5px}
+  .cl-item small{font-size:11.5px}
+
+  /* 모달/토스트 */
+  .modal-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;padding:10px}
+  .modal{width:100%;max-height:92vh;max-height:92dvh}
+  .modal.wide,.modal.narrow{width:100%}
+  .modal-head{padding:12px 14px}
+  .modal-head h3{font-size:17.5px}
+  .modal-body{padding:14px;font-size:14.5px}
+  .modal-foot{padding:10px 14px}
+  .modal-foot .btn{flex:1 1 140px;min-width:0;height:48px;font-size:15px}
+  .sum-grid{grid-template-columns:repeat(2,1fr)}
+  .jump-grid{grid-template-columns:repeat(3,1fr)}
+  .info-table th{width:36%;padding:8px 9px;font-size:14px}
+  .info-table td{padding:8px 9px;font-size:15px}
+  .alert-num{font-size:24px}
+  #toast{position:fixed;bottom:86px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+
+  <!-- =====================================================================
+       1. 첫 화면: 응시자 신분확인 (입력·체크 연습)
+       ===================================================================== -->
+  <div id="pane-login" class="pane">
+    <header class="topbar">
+      <div class="tb-logo">CBT</div>
+      <div class="tb-title">요양보호사 자격시험 CBT 시뮬레이션<span class="sim-badge">연습용</span></div>
+      <div class="tb-spacer"></div>
+      <div class="tb-right">
+        <button type="button" class="btn hd js-hint-toggle">💡 안내: 켬</button>
+        <button type="button" class="btn hd js-fs-toggle">⛶ 전체화면</button>
+      </div>
+    </header>
+    <div class="hint-bar js-hint-bar">
+      <span class="hico">💡</span>
+      <span class="hint-text">화면의 응시번호·성명·생년월일을 확인하고, 확인란에 체크한 뒤 [확인] 버튼을 눌러 주세요.</span>
+    </div>
+    <div class="login-body">
+      <div class="login-card">
+        <div class="lc-left">
+          <div class="lc-title">응시자 신분확인</div>
+          <div class="lc-sub">아래 인적사항이 본인 것이 맞는지 확인해 주세요.</div>
+
+          <div class="seat-row">
+            <span class="seat-label">좌석번호</span>
+            <span class="seat-num" id="login-seat">01</span>
+          </div>
+
+          <div class="frow">
+            <label class="flabel" for="in-apply">응시번호 <small>숫자 8~10자리 (예: 2612290001)</small></label>
+            <input class="finput" id="in-apply" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="예: 2612290001" value="2612290001">
+          </div>
+          <div class="frow">
+            <label class="flabel" for="in-name">성명</label>
+            <input class="finput" id="in-name" type="text" autocomplete="off" maxlength="20" placeholder="예: 홍길동" value="홍길동">
+          </div>
+          <div class="frow">
+            <label class="flabel" for="in-birth">생년월일 <small>8자리 (예: 19600101)</small></label>
+            <input class="finput" id="in-birth" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예: 19600101" value="19600101">
+          </div>
+
+          <label class="chk-box" id="chkbox-ident">
+            <input type="checkbox" id="chk-ident">
+            <span class="chk-text">본인의 인적사항(응시번호·성명·생년월일)이 맞음을 확인했습니다.</span>
+          </label>
+
+          <div class="wait-note"><span>⏳</span><span>감독관이 신원확인을 완료할 때까지 대기하여 주시기 바랍니다.</span></div>
+
+          <div class="login-actions">
+            <button type="button" class="btn primary" id="btn-confirm">확인</button>
+            <button type="button" class="btn" id="btn-autofill">예시값 자동 채우기</button>
+          </div>
+          <div class="login-tip">※ 실제 시험에서는 이 [확인] 버튼을 누르지 않으면 결시 처리됩니다.</div>
+        </div>
+        <div class="lc-right">
+          <h3>🙋 처음이신가요? 이렇게 해 보세요</h3>
+          <ul class="how-list">
+            <li class="how-item"><span class="how-n">1</span><span><b>칸을 눌러 글자를 고쳐 보세요</b><span>응시번호·성명·생년월일 칸을 누르면 직접 입력할 수 있어요. 지우고 새로 써 보세요.</span></span></li>
+            <li class="how-item"><span class="how-n">2</span><span><b>확인란의 네모 칸을 눌러 체크하세요</b><span>"맞음을 확인했습니다" 앞의 네모 칸을 누르면 ✓ 표시가 생겨요.</span></span></li>
+            <li class="how-item"><span class="how-n">3</span><span><b>파란 [확인] 버튼을 누르세요</b><span>누르면 실제 시험처럼 안내 화면으로 넘어갑니다.</span></span></li>
+          </ul>
+          <div class="sim-note">
+            이 화면은 국시원 공식 CBT 화면이 아닌 <b>연습용 시뮬레이션</b>입니다.
+            실제 시험 화면과 비슷하게 만들었으며, 예시 5문항도 조작 연습을 위해 새로 만든 문제입니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. 안내 7쪽 (시험안내 · 사용법 · 예제풀이 · 시간표 · 교시대기)
+       ===================================================================== -->
+  <div id="pane-guide" class="pane" hidden>
+    <header class="topbar">
+      <div class="tb-logo">CBT</div>
+      <div class="tb-title">요양보호사 자격시험 CBT 시뮬레이션<span class="sim-badge">연습용</span></div>
+      <div class="tb-spacer"></div>
+      <div class="tb-right">
+        <button type="button" class="btn hd js-hint-toggle">💡 안내: 켬</button>
+        <button type="button" class="btn hd js-fs-toggle">⛶ 전체화면</button>
+      </div>
+    </header>
+    <div class="hint-bar js-hint-bar">
+      <span class="hico">💡</span>
+      <span class="hint-text" id="hint-guide">안내 화면입니다. 차례대로 읽어 보세요.</span>
+    </div>
+
+    <nav class="guide-tabs" role="tablist">
+      <button type="button" class="gtab active" data-tab="0">시험안내</button>
+      <button type="button" class="gtab" data-tab="3">사용법</button>
+      <button type="button" class="gtab" data-tab="4">예제풀이</button>
+      <button type="button" class="gtab" data-tab="5">시간표(예시)</button>
+      <button type="button" class="gtab" data-tab="6">교시대기</button>
+    </nav>
+
+    <div class="guide-body">
+      <div class="guide-card">
+
+        <!-- 1/7 유의사항 -->
+        <div class="guide-page" data-page="0">
+          <div class="gp-head"><span class="gp-pill">시험안내 ①</span><h2>시험 유의사항을 꼭 확인해 주세요</h2></div>
+          <ul class="info-list">
+            <li class="info-item"><span class="info-ico">⏱️</span><div><b>안내방송 없이 진행됩니다</b><p>시험은 따로 안내방송 없이, 화면 위에 표시되는 <b>남은 시간</b>을 보면서 진행합니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">🪪</span><div><b>신분증을 확인합니다</b><p>주민등록증·운전면허증 등 <b>공공기관이 발급한 신분증</b>을 책상 위에 놓아 주세요. 학생증이나 휴대전화 속 사진(캡처본)은 사용할 수 없습니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">🚪</span><div><b>중도 퇴실 규정</b><p>시험을 마치지 못하고 나가려면, 시험 시작 후 <b>60분이 지난 뒤</b>(예시 시간표 11:00 이후)에 감독관의 안내를 받아 퇴실할 수 있습니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">🖥️</span><div><b>화면의 남은 시간을 확인하세요</b><p>답을 모두 고르면 [답안 제출]을 누릅니다. 시간이 남아 있으면 돌아가서 답을 바꿀 수 있습니다.</p></div></li>
+          </ul>
+          <label class="chk-box" id="chkbox-0">
+            <input type="checkbox" id="chk-0">
+            <span class="chk-text">시험 유의사항을 확인했습니다.</span>
+          </label>
+        </div>
+
+        <!-- 2/7 부정행위 금지 -->
+        <div class="guide-page" data-page="1" hidden>
+          <div class="gp-head"><span class="gp-pill">시험안내 ②</span><h2>부정행위 금지 안내를 확인해 주세요</h2></div>
+          <ul class="info-list">
+            <li class="info-item"><span class="info-ico">📵</span><div><b>전자기기 소지 금지</b><p>휴대전화·스마트워치·이어폰 등 전자기기는 전원을 끄고 감독관이 안내한 곳에 보관합니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">👀</span><div><b>타인 모니터 보기·대화 금지</b><p>다른 사람의 화면을 보거나 옆 사람과 이야기하지 않습니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">✍️</span><div><b>메모·촬영·녹음 금지</b><p>문제를 메모하거나 화면을 촬영·녹음하지 않습니다.</p></div></li>
+            <li class="info-item"><span class="info-ico">⚠️</span><div><b>부정행위는 시험 무효</b><p>부정행위가 확인되면 시험이 무효 처리될 수 있습니다.</p></div></li>
+          </ul>
+          <label class="chk-box" id="chkbox-1">
+            <input type="checkbox" id="chk-1">
+            <span class="chk-text">부정행위 금지 안내를 확인했습니다.</span>
+          </label>
+        </div>
+
+        <!-- 3/7 비밀유지 서약 -->
+        <div class="guide-page" data-page="2" hidden>
+          <div class="gp-head"><span class="gp-pill">시험안내 ③</span><h2>비밀유지 서약을 확인해 주세요</h2></div>
+          <div class="pledge-wrap">
+            <div class="pledge-ico">🤝</div>
+            <div class="pledge-lead">본인은 국가시험의 공정한 진행을 위해 아래 내용을 지키겠습니다.</div>
+            <ul class="pledge-list">
+              <li>시험문제와 답안을 다른 사람에게 알려 주거나 인터넷·메신저에 올리지 않습니다.</li>
+              <li>시험이 끝난 뒤에도 문제의 내용을 외부에 공개하지 않습니다.</li>
+            </ul>
+            <label class="chk-box" id="chkbox-2">
+              <input type="checkbox" id="chk-2">
+              <span class="chk-text">비밀유지 서약에 동의합니다.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4/7 사용법 -->
+        <div class="guide-page" data-page="3" hidden>
+          <div class="gp-head"><span class="gp-pill">사용법</span><h2>시험 화면에서 자주 쓰는 버튼을 알아 두세요</h2></div>
+          <div class="usage-grid">
+            <div class="usage-card"><div class="usage-ico">👤</div><b>응시자 정보</b><p>위쪽 [응시자 정보] 버튼을 누르면 응시번호·성명·생년월일·좌석번호를 다시 볼 수 있습니다.</p></div>
+            <div class="usage-card"><div class="usage-ico">🔠</div><b>글자 크기</b><p>[80%] [100%] [125%] 버튼으로 문제와 보기의 글자를 작게·보통·크게 바꿀 수 있습니다.</p></div>
+            <div class="usage-card"><div class="usage-ico">🪟</div><b>화면 배치</b><p>[1단 보기]는 한 문제씩, [2단 보기]는 두 문제를 나란히 보여 줍니다.</p></div>
+            <div class="usage-card"><div class="usage-ico">🚩</div><b>체크문제</b><p>헷갈리거나 다시 볼 문제는 문제 오른쪽 위 [⚑ 체크문제] 버튼을 눌러 표시합니다.</p></div>
+            <div class="usage-card"><div class="usage-ico">📋</div><b>안 푼 문제</b><p>아래쪽 [안 푼 문제]를 누르면 답하지 않은 문제 목록이 나오고, 번호를 누르면 바로 이동합니다.</p></div>
+            <div class="usage-card"><div class="usage-ico">⭕</div><b>답안 표기란</b><p>오른쪽 답안 표기란의 동그라미를 직접 눌러도 답을 고르거나 바꿀 수 있습니다.</p></div>
+          </div>
+          <div class="usage-note">그 밖에 아래쪽 [전체 문제]·[체크 문제]·[답안 제출] 버튼으로 문제를 찾거나 답안을 낼 수 있습니다. PC에서는 키보드 1~5로도 답을 고를 수 있습니다.</div>
+        </div>
+
+        <!-- 5/7 예제풀이 안내 -->
+        <div class="guide-page" data-page="4" hidden>
+          <div class="gp-head"><span class="gp-pill">예제풀이 안내</span><h2>예시 5문항으로 조작을 하나씩 연습합니다</h2></div>
+          <p class="gp-lead">정답을 맞히는 것이 목적이 아닙니다. 화면 위의 <b>💡 안내 말풍선</b>을 따라 천천히 해 보세요.</p>
+          <ul class="practice-list">
+            <li class="practice-item"><span class="pi-num">1번</span><span class="pi-t">답 선택</span><span class="pi-d">보기 ①~⑤ 중 하나를 눌러 답을 골라 보세요.</span></li>
+            <li class="practice-item"><span class="pi-num">2번</span><span class="pi-t">답 변경</span><span class="pi-d">아무 답을 누른 뒤, 다른 보기를 눌러 답이 바뀌는 것을 확인해 보세요.</span></li>
+            <li class="practice-item"><span class="pi-num">3번</span><span class="pi-t">체크문제</span><span class="pi-d">[⚑ 체크문제] 버튼으로 다시 볼 문제를 표시해 보세요.</span></li>
+            <li class="practice-item"><span class="pi-num">4번</span><span class="pi-t">글자 크기·2단 보기</span><span class="pi-d">[125%]와 [2단 보기]를 눌러 화면이 바뀌는 것을 확인해 보세요.</span></li>
+            <li class="practice-item"><span class="pi-num">5번</span><span class="pi-t">안 푼 문제</span><span class="pi-d">이 문제를 비워 둔 채 [안 푼 문제]로 찾아오는 연습을 해 보세요.</span></li>
+          </ul>
+          <div class="practice-note">※ 시간은 90분이 주어집니다. 위쪽 [10분 전 알림]·[5분 전 알림] 버튼으로 시간 알림 창도 미리 볼 수 있어요.</div>
+        </div>
+
+        <!-- 6/7 시간표(예시) -->
+        <div class="guide-page" data-page="5" hidden>
+          <div class="gp-head"><span class="gp-pill">시간표(예시)</span><h2>시험 당일 시간표 (예시)</h2></div>
+          <table class="sched-table">
+            <tbody>
+              <tr><th>입장 시작</th><td>09:20</td></tr>
+              <tr><th>입장 완료</th><td>09:40</td></tr>
+              <tr><th>시험 시작</th><td>10:00</td></tr>
+              <tr><th>시험 종료</th><td>11:30 (시험 시간 90분)</td></tr>
+              <tr><th>중도 퇴실 가능</th><td>11:00 이후</td></tr>
+            </tbody>
+          </table>
+          <div class="sched-note">※ 위 시간표는 연습을 위한 예시입니다. 실제 시험 시간은 수험표와 시험 당일 안내에 따릅니다.</div>
+        </div>
+
+        <!-- 7/7 교시대기 -->
+        <div class="guide-page" data-page="6" hidden>
+          <div class="gp-head"><span class="gp-pill">교시대기</span><h2>시험 시작을 기다리고 있습니다</h2></div>
+          <div class="wait-wrap">
+            <div class="wait-ico">⏳</div>
+            <div class="wait-title">곧 시험이 시작됩니다</div>
+            <div class="wait-desc">실제 시험에서는 정해진 시간이 되면 화면이 저절로 바뀌며 시험이 시작됩니다.<br>연습용에서는 아래 <b>[교시 시작]</b> 버튼을 눌러 시작해 주세요.</div>
+            <div class="wait-btns">
+              <button type="button" class="btn primary" id="btn-start-exam">교시 시작</button>
+              <button type="button" class="btn" id="btn-start-count">▶ 3초 뒤에 시작하기 (연습)</button>
+            </div>
+            <div class="wait-count" id="wait-count-text" hidden></div>
+            <div class="wait-note">시험이 시작되면 90:00 남은 시간이 줄어들기 시작합니다.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="guide-prompt" id="guide-prompt" hidden><span>⚠️</span><span id="guide-prompt-text"></span></div>
+
+    <footer class="guide-foot">
+      <div class="gf-side"><button type="button" class="btn" id="btn-g-prev">◀ 이전</button></div>
+      <span class="gpage-ind" id="g-ind">1 / 7</span>
+      <div class="gf-side gf-right"><button type="button" class="btn primary" id="btn-g-next">다음 ▶</button></div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       3. 실전 CBT 문제풀이 화면 (예시 5문항 · 조작 연습 전용)
+       ===================================================================== -->
+  <div id="pane-exam" class="pane fs-100" hidden>
+    <header class="exam-top">
+      <div class="tb-logo">CBT</div>
+      <div class="ex-title">
+        <div class="ex-title1">요양보호사 자격시험 CBT<span class="sim-badge">연습용 시뮬레이션</span></div>
+        <div class="ex-title2">예시 5문항 · 조작 연습 전용</div>
+      </div>
+      <div class="seat-chip"><span>좌석번호</span><b id="ex-seat">01</b></div>
+      <button type="button" class="btn hd" id="btn-cand">응시자 정보</button>
+      <div class="tb-spacer"></div>
+      <div class="timer-pill"><span class="tp-l">제한시간</span><b class="tp-v" id="t-limit">90:00</b></div>
+      <div class="timer-pill main" id="timer-main"><span class="tp-l">남은시간</span><b class="tp-v" id="t-remain">90:00</b></div>
+      <button type="button" class="btn hd js-hint-toggle">💡 안내: 켬</button>
+      <button type="button" class="btn hd js-fs-toggle">⛶ 전체화면</button>
+    </header>
+
+    <div class="exam-tools">
+      <span class="tool-label">글자 크기</span>
+      <div class="seg" id="seg-fs">
+        <button type="button" class="seg-btn" data-fs="80">80%</button>
+        <button type="button" class="seg-btn active" data-fs="100">100%</button>
+        <button type="button" class="seg-btn" data-fs="125">125%</button>
+      </div>
+      <span class="tool-sep"></span>
+      <span class="tool-label">화면 배치</span>
+      <div class="seg" id="seg-layout">
+        <button type="button" class="seg-btn active" data-layout="1">1단 보기</button>
+        <button type="button" class="seg-btn" data-layout="2">2단 보기</button>
+      </div>
+      <span class="tool-sep"></span>
+      <span class="tool-label">알림 미리보기</span>
+      <button type="button" class="btn amber-outline tool-btn" id="btn-preview-10">10분 전 알림</button>
+      <button type="button" class="btn amber-outline tool-btn" id="btn-preview-5">5분 전 알림</button>
+      <div class="tb-spacer"></div>
+      <span class="status-chip" id="chip-progress">문제 1 / 5</span>
+      <span class="status-chip" id="chip-answered">답안 0 / 5</span>
+      <span class="status-chip" id="chip-flag">체크 0</span>
+    </div>
+
+    <div class="hint-bar js-hint-bar">
+      <span class="hico">💡</span>
+      <span class="hint-text" id="hint-exam">1번 문제입니다. 보기 하나를 눌러 답을 골라 보세요.</span>
+    </div>
+
+    <main class="exam-body">
+      <div class="q-pane" id="q-pane">
+        <div id="q-cards"></div>
+      </div>
+
+      <aside class="omr" aria-label="답안 표기란">
+        <div class="omr-head">
+          <div class="omr-title">답안 표기란 <small>동그라미를 눌러도 답을 고를 수 있어요</small></div>
+        </div>
+        <div class="omr-who">
+          <span id="omr-who-left">좌석 01 · 홍길동</span>
+          <span id="omr-who-right">답안 0 / 5</span>
+        </div>
+        <div class="omr-table-wrap">
+          <table class="omr-table">
+            <colgroup><col style="width:46px"><col><col><col><col><col><col style="width:30px"></colgroup>
+            <thead>
+              <tr><th>번호</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>체크</th></tr>
+            </thead>
+            <tbody id="omr-body"></tbody>
+          </table>
+        </div>
+        <div class="omr-legend">
+          <span class="lg-sky"><span class="lg-dot"></span> 고른 답</span>
+          <span>⚑ 체크한 문제</span>
+          <span>진한 테두리 = 지금 보는 문제</span>
+        </div>
+        <div class="omr-tip">💡 답안 표기란의 동그라미를 누르면 <b>그 문제로 이동하면서 답이 표시</b>됩니다. 문제 화면에서 고른 답도 여기에 바로 나타납니다.</div>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar">
+      <button type="button" class="btn nav-btn" id="btn-prev">◀ 이전</button>
+      <button type="button" class="btn nav-btn" id="btn-next">다음 ▶</button>
+      <div class="bb-center">
+        <button type="button" class="btn" id="btn-all">전체 문제 (5)</button>
+        <button type="button" class="btn" id="btn-flagged">⚑ 체크 문제 (0)</button>
+        <button type="button" class="btn" id="btn-blank">안 푼 문제 (5)</button>
+      </div>
+      <button type="button" class="btn primary" id="btn-submit">답안 제출</button>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       4. 완료 화면
+       ===================================================================== -->
+  <div id="pane-done" class="pane" hidden>
+    <header class="topbar">
+      <div class="tb-logo">CBT</div>
+      <div class="tb-title">요양보호사 자격시험 CBT 시뮬레이션<span class="sim-badge">연습용</span></div>
+      <div class="tb-spacer"></div>
+      <div class="tb-right">
+        <button type="button" class="btn hd js-hint-toggle">💡 안내: 켬</button>
+        <button type="button" class="btn hd js-fs-toggle">⛶ 전체화면</button>
+      </div>
+    </header>
+    <div class="hint-bar js-hint-bar">
+      <span class="hico">💡</span>
+      <span class="hint-text">[처음부터 다시 연습하기]를 누르면 첫 화면부터 몇 번이고 다시 연습할 수 있어요.</span>
+    </div>
+    <div class="done-body">
+      <div class="done-card">
+        <div class="done-hero">
+          <div class="done-check">✓</div>
+          <div>
+            <h2>수고하셨습니다, <span id="done-name">홍길동</span>님!</h2>
+            <p>오늘 CBT 조작 연습을 모두 마쳤습니다. 시험 화면이 조금 더 익숙해졌나요?</p>
+          </div>
+        </div>
+        <div class="done-chips" id="done-chips"></div>
+        <div class="done-cols">
+          <div class="cl-box-wrap">
+            <div class="cl-title"><span>오늘 연습한 조작 목록</span><small id="done-cl-count">0 / 9</small></div>
+            <ul class="cl-list" id="done-clist"></ul>
+          </div>
+          <div class="next-box" id="done-next"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="done-foot">
+      <button type="button" class="btn primary" id="btn-restart">처음부터 다시 연습하기</button>
+      <small>이 화면은 국시원 공식 CBT가 아닌 연습용 시뮬레이션입니다.</small>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       공통: 모달 · 토스트
+       ===================================================================== -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">제목</h3>
+        <button type="button" class="modal-x" id="modal-x" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+  <div id="toast" hidden></div>
+
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     기본 유틸
+     ===================================================================== */
+  function $(sel) { return document.querySelector(sel); }
+  function $all(sel) { return document.querySelectorAll(sel); }
+  function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtTime(sec) {
+    if (sec < 0) sec = 0;
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  var CIRC = ['①', '②', '③', '④', '⑤'];
+  var TOTAL_Q = 5;
+  var LIMIT_SEC = 90 * 60; /* 90분 */
+
+  /* =====================================================================
+     예시 5문항 (조작 연습 전용 · 새로 쓴 연습 문제)
+     ===================================================================== */
+  var QUESTIONS = [
+    {
+      tag: '조작 연습 ① 답 선택',
+      stem: '어르신이 식사 중 사레가 들리며 기침을 하십니다. 요양보호사가 가장 먼저 해야 할 행동은?',
+      opts: [
+        '등을 두드리며 기침을 계속 하도록 돕는다',
+        '물을 억지로 마시게 한다',
+        '바로 눕혀서 쉬게 한다',
+        '손가락을 입에 넣어 토하게 한다',
+        '식사를 그대로 계속 진행한다'
+      ]
+    },
+    {
+      tag: '조작 연습 ② 답 변경',
+      stem: '욕창 예방을 위한 체위 변경으로 가장 알맞은 것은? (먼저 아무 답이나 누른 뒤, 다른 답으로 바꿔 보세요.)',
+      opts: [
+        '2시간마다 자세를 바꾸어 준다',
+        '하루에 한 번만 자세를 바꾼다',
+        '한 자세로 8시간 이상 유지한다',
+        '체위 변경은 하지 않는다',
+        '자세를 바꿀 때마다 베개를 모두 치운다'
+      ]
+    },
+    {
+      tag: '조작 연습 ③ 체크문제',
+      stem: '어르신이 침대에서 내려오다 넘어질 뻔했습니다. 낙상 예방을 위해 알맞은 것은? (헷갈리면 위쪽 [⚑ 체크문제] 버튼을 눌러 보세요.)',
+      opts: [
+        '침대 높이를 낮추고 바닥이 미끄럽지 않게 한다',
+        '바닥에 전선을 그대로 둔다',
+        '어르신이 혼자 화장실에 가게 한다',
+        '방의 조명을 모두 끈다',
+        '신발 대신 양말만 신고 다니게 한다'
+      ]
+    },
+    {
+      tag: '조작 연습 ④ 글자 크기·2단 보기',
+      stem: '위쪽의 [125%]와 [2단 보기]를 눌러 보세요. 바르게 설명한 것은?',
+      opts: [
+        '글자가 커지고, 두 문제를 나란히 볼 수 있다',
+        '글자가 작아지고, 한 문제만 볼 수 있다',
+        '화면이 꺼진다',
+        '남은 시간이 빨리 줄어든다',
+        '답을 바꿀 수 없다'
+      ]
+    },
+    {
+      tag: '조작 연습 ⑤ 안 푼 문제',
+      stem: '이 문제는 비워 둔 채 아래 [안 푼 문제]로 찾아와 보세요. 감염 예방을 위해 알맞은 행동은?',
+      opts: [
+        '손 씻기를 자주 하고, 장갑은 상황에 맞게 사용한다',
+        '손 씻기는 하루에 한 번만 한다',
+        '장갑을 끼면 손 씻기는 하지 않아도 된다',
+        '식사 보조 전에는 손을 씻지 않는다',
+        '오염된 장갑을 다른 사람에게도 계속 사용한다'
+      ]
+    }
+  ];
+
+  var GUIDE_HINTS = [
+    '유의사항을 읽고, 아래 확인란에 체크한 뒤 [다음 ▶]을 눌러 주세요.',
+    '부정행위 금지 안내를 읽고, 확인란에 체크한 뒤 [다음 ▶]을 눌러 주세요.',
+    '비밀유지 서약을 읽고, 서약란에 체크한 뒤 [다음 ▶]을 눌러 주세요.',
+    '사용법을 읽어 보세요. 다 읽었으면 [다음 ▶]을 눌러 주세요.',
+    '예시 5문항에서 연습할 조작을 확인하고 [다음 ▶]을 눌러 주세요.',
+    '시간표를 확인하고 [다음 ▶]을 눌러 주세요. (예시 시간표입니다.)',
+    '준비가 되었으면 아래 [교시 시작] 버튼을 눌러 시험을 시작하세요.'
+  ];
+
+  var CHECKLIST = [
+    { key: 'identDone', title: '신분확인 입력·확인', desc: '응시번호·성명·생년월일을 확인하고 [확인] 버튼을 눌렀어요.' },
+    { key: 'guideAll', title: '유의사항·서약 체크박스', desc: '시험 유의사항·부정행위 금지·비밀유지 서약 확인란 3개에 체크했어요.' },
+    { key: 'fontSizeChanged', title: '글자 크기 바꾸기', desc: '[80%] 또는 [125%]를 눌러 글자 크기를 바꿨어요.' },
+    { key: 'layoutChanged', title: '화면 배치 바꾸기', desc: '[2단 보기]를 눌러 두 문제를 나란히 보았어요.' },
+    { key: 'answerSelected', title: '답 선택하기', desc: '보기 또는 답안 표기란을 눌러 답을 골랐어요.' },
+    { key: 'answerChanged', title: '답 바꾸기', desc: '다른 보기를 눌러 답이 바뀌는 것을 확인했어요.' },
+    { key: 'flagToggled', title: '체크문제 표시하기', desc: '[⚑ 체크문제] 버튼으로 다시 볼 문제를 표시했어요.' },
+    { key: 'blankOpened', title: '안 푼 문제 찾아가기', desc: '아래 [안 푼 문제] 버튼을 눌러 목록을 확인했어요.' },
+    { key: 'submitted', title: '답안 제출하기', desc: '[답안 제출] → [최종 제출하기]로 시험을 마쳤어요.' }
+  ];
+
+  /* =====================================================================
+     상태
+     ===================================================================== */
+  function freshTried() {
+    return {
+      identDone: false, guideAll: false, fontSizeChanged: false, layoutChanged: false,
+      answerSelected: false, answerChanged: false, flagToggled: false, blankOpened: false,
+      omrClicked: false, timePreview: false, submitted: false
+    };
+  }
+  var state = {
+    screen: 'login',
+    seat: '01',
+    ident: { applyNo: '2612290001', name: '홍길동', birth: '19600101' },
+    guidePage: 0,
+    guideChecks: [false, false, false],
+    current: 0,
+    answers: [null, null, null, null, null],
+    flags: [false, false, false, false, false],
+    changedAt: [false, false, false, false, false],
+    jumpedBlank: [false, false, false, false, false],
+    fontSize: 100,
+    layout: 1,
+    remaining: LIMIT_SEC,
+    timerId: null,
+    warned10: false,
+    warned5: false,
+    timeUp: false,
+    hintOn: true,
+    tried: freshTried()
+  };
+  var modalOpen = false;
+  var toastTimer = null;
+  var countId = null;
+
+  /* =====================================================================
+     화면 전환 · 모달 · 토스트
+     ===================================================================== */
+  function showScreen(name) {
+    state.screen = name;
+    var ids = ['login', 'guide', 'exam', 'done'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById('pane-' + ids[i]);
+      if (el) el.hidden = (ids[i] !== name);
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+
+  function closeModal() {
+    modalOpen = false;
+    $('#modal-backdrop').hidden = true;
+  }
+
+  function openModal(opts) {
+    var mb = $('#modal-backdrop');
+    var box = $('#modal-box');
+    box.className = 'modal' + (opts.wide ? ' wide' : (opts.narrow ? ' narrow' : ''));
+    $('#modal-title').textContent = opts.title || '';
+    var body = $('#modal-body');
+    if (typeof opts.bodyHtml === 'string') {
+      body.innerHTML = opts.bodyHtml;
+    } else if (opts.bodyNode) {
+      body.innerHTML = '';
+      body.appendChild(opts.bodyNode);
+    } else {
+      body.innerHTML = '';
+    }
+    var foot = $('#modal-foot');
+    foot.innerHTML = '';
+    var btns = opts.buttons || [{ label: '닫기' }];
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn' + (b.cls ? ' ' + b.cls : '');
+        btn.textContent = b.label;
+        btn.addEventListener('click', function () {
+          closeModal();
+          if (typeof b.onClick === 'function') b.onClick();
+        });
+        foot.appendChild(btn);
+      })(btns[i]);
+    }
+    mb.hidden = false;
+    modalOpen = true;
+    body.scrollTop = 0;
+  }
+
+  /* =====================================================================
+     16:9 스테이지 비율 맞춤
+     ===================================================================== */
+  function isPortraitLayout() {
+    if (window.matchMedia) return window.matchMedia('(orientation: portrait)').matches;
+    return window.innerHeight >= window.innerWidth;
+  }
+  function fitStage() {
+    var stage = $('#stage');
+    if (!stage) return;
+    if (isPortraitLayout()) {
+      /* 세로 모드: CSS가 반응형으로 배치하므로 축소하지 않는다 */
+      stage.style.transform = '';
+      return;
+    }
+    var baseW = 1600, baseH = 900;
+    var vw = window.innerWidth || document.documentElement.clientWidth || baseW;
+    var vh = window.innerHeight || document.documentElement.clientHeight || baseH;
+    if (window.visualViewport && window.visualViewport.height > 0 && window.visualViewport.scale === 1) {
+      vh = Math.min(vh, window.visualViewport.height);
+    }
+    var scale = Math.min(vw / baseW, vh / baseH);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+
+  /* =====================================================================
+     안내 말풍선(힌트) · 전체화면
+     ===================================================================== */
+  function syncHintUI() {
+    var bars = $all('.js-hint-bar');
+    for (var i = 0; i < bars.length; i++) bars[i].hidden = !state.hintOn;
+    var btns = $all('.js-hint-toggle');
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].textContent = state.hintOn ? '💡 안내: 켬' : '💡 안내: 끔';
+    }
+  }
+  function toggleHint() {
+    state.hintOn = !state.hintOn;
+    syncHintUI();
+  }
+
+  var userExitedFullscreen = false; /* 사용자가 직접 전체화면을 끈 상태 */
+  var autoFsTried = false;
+  var fsRequestPending = false;
+  var fsWasActive = false;
+
+  function syncFsButtons() {
+    var on = !!document.fullscreenElement;
+    var btns = $all('.js-fs-toggle');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = on ? '⛶ 전체화면 종료' : '⛶ 전체화면';
+    }
+  }
+  function requestFsQuietly() {
+    try {
+      if (document.fullscreenElement || fsRequestPending) return false;
+      var root = document.documentElement;
+      if (root && typeof root.requestFullscreen === 'function') {
+        fsRequestPending = true;
+        var p = root.requestFullscreen();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { fsRequestPending = false; }, function () { fsRequestPending = false; });
+        } else {
+          fsRequestPending = false;
+        }
+        return true;
+      }
+    } catch (e) { fsRequestPending = false; }
+    return false;
+  }
+  function tryAutoFullscreen() {
+    if (userExitedFullscreen) return;
+    requestFsQuietly();
+  }
+  function onFirstGestureForFullscreen() {
+    if (autoFsTried) return;
+    autoFsTried = true;
+    document.removeEventListener('pointerdown', onFirstGestureForFullscreen, true);
+    document.removeEventListener('click', onFirstGestureForFullscreen, true);
+    tryAutoFullscreen();
+  }
+  function armAutoFullscreenOnFirstGesture() {
+    document.addEventListener('pointerdown', onFirstGestureForFullscreen, true);
+    document.addEventListener('click', onFirstGestureForFullscreen, true);
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (fsRequestPending) return;
+      if (document.documentElement.requestFullscreen) {
+        userExitedFullscreen = false; /* 버튼으로 직접 켜면 자동 진입 다시 허용 */
+        fsRequestPending = true;
+        try {
+          var p = document.documentElement.requestFullscreen();
+          if (p && typeof p.then === 'function') {
+            p.then(function () { fsRequestPending = false; }, function () {
+              fsRequestPending = false;
+              toast('전체 화면을 사용할 수 없습니다. 브라우저 메뉴의 전체 화면을 이용해 주세요.');
+            });
+          } else {
+            fsRequestPending = false;
+          }
+        } catch (e) {
+          fsRequestPending = false;
+          toast('전체 화면을 사용할 수 없습니다. 브라우저 메뉴의 전체 화면을 이용해 주세요.');
+        }
+      } else {
+        toast('이 브라우저에서는 전체 화면 기능을 사용할 수 없습니다.');
+      }
+    } else {
+      userExitedFullscreen = true;
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+  }
+
+  /* =====================================================================
+     첫 화면 (신분확인)
+     ===================================================================== */
+  function pulseBox(sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.classList.remove('attention');
+    /* reflow 후 다시 추가해서 애니메이션을 재생 */
+    void el.offsetWidth;
+    el.classList.add('attention');
+    setTimeout(function () { el.classList.remove('attention'); }, 700);
+  }
+
+  function syncIdentCheckUI() {
+    var c = $('#chk-ident');
+    var box = $('#chkbox-ident');
+    if (c && box) box.classList.toggle('checked', c.checked);
+  }
+
+  function onConfirm() {
+    var a = $('#in-apply').value.replace(/\s/g, '');
+    var n = $('#in-name').value.replace(/\s/g, '');
+    var b = $('#in-birth').value.replace(/\s/g, '');
+    if (!a || !n || !b) {
+      openModal({
+        title: '입력 확인',
+        narrow: true,
+        bodyHtml: '<p>응시번호·성명·생년월일을 <b>모두 입력</b>해 주세요.</p>' +
+                  '<p class="modal-small">빈 칸을 눌러 직접 써 보세요. 잘 모르겠으면 [예시값 자동 채우기] 버튼을 눌러도 됩니다.</p>',
+        buttons: [{ label: '확인', cls: 'primary' }]
+      });
+      return;
+    }
+    if (!$('#chk-ident').checked) {
+      pulseBox('#chkbox-ident');
+      openModal({
+        title: '확인란 체크',
+        narrow: true,
+        bodyHtml: '<p>아래의 <b>확인란 네모 칸</b>에 체크해 주세요.</p>' +
+                  '<p class="modal-small">"본인의 인적사항(응시번호·성명·생년월일)이 맞음을 확인했습니다." 앞의 네모 칸을 누르면 ✓ 표시가 생깁니다.</p>',
+        buttons: [{ label: '확인', cls: 'primary' }]
+      });
+      return;
+    }
+    state.ident.applyNo = a;
+    state.ident.name = n;
+    state.ident.birth = b;
+    state.tried.identDone = true;
+    state.guidePage = 0;
+    showScreen('guide');
+    renderGuide();
+  }
+
+  function onAutoFill() {
+    $('#in-apply').value = '2612290001';
+    $('#in-name').value = '홍길동';
+    $('#in-birth').value = '19600101';
+    toast('예시값을 채웠습니다. 이제 확인란을 체크해 보세요.');
+  }
+
+  /* =====================================================================
+     안내 7쪽
+     ===================================================================== */
+  function cancelCountdown() {
+    if (countId) {
+      clearInterval(countId);
+      countId = null;
+    }
+    var wc = $('#wait-count-text');
+    if (wc) wc.hidden = true;
+    var b1 = $('#btn-start-exam');
+    var b2 = $('#btn-start-count');
+    if (b1) b1.disabled = false;
+    if (b2) b2.disabled = false;
+  }
+
+  function renderGuide() {
+    if (state.guidePage !== 6) cancelCountdown();
+
+    var pages = $all('.guide-page');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].hidden = (i !== state.guidePage);
+    }
+    var tabs = $all('.gtab');
+    var tabPage = [0, 3, 4, 5, 6];
+    for (var t = 0; t < tabs.length; t++) {
+      if (tabPage[t] === state.guidePage) tabs[t].classList.add('active');
+      else tabs[t].classList.remove('active');
+    }
+    $('#g-ind').textContent = (state.guidePage + 1) + ' / 7';
+    $('#btn-g-prev').disabled = (state.guidePage === 0);
+    $('#btn-g-next').hidden = (state.guidePage === 6);
+    $('#guide-prompt').hidden = true;
+    var hg = $('#hint-guide');
+    if (hg) hg.textContent = GUIDE_HINTS[state.guidePage];
+
+    for (var k = 0; k < 3; k++) {
+      var chk = document.getElementById('chk-' + k);
+      var box = document.getElementById('chkbox-' + k);
+      if (chk && box) box.classList.toggle('checked', chk.checked);
+    }
+  }
+
+  function showGuidePrompt(p) {
+    var txt = [
+      '먼저 위의 [시험 유의사항을 확인했습니다] 확인란에 체크해 주세요. 네모 칸을 누르면 됩니다.',
+      '먼저 위의 [부정행위 금지 안내를 확인했습니다] 확인란에 체크해 주세요. 네모 칸을 누르면 됩니다.',
+      '먼저 위의 [비밀유지 서약에 동의합니다] 확인란에 체크해 주세요. 네모 칸을 누르면 됩니다.'
+    ][p] || '먼저 확인란에 체크해 주세요.';
+    var pr = $('#guide-prompt');
+    $('#guide-prompt-text').textContent = txt;
+    pr.hidden = false;
+    pulseBox('#chkbox-' + p);
+  }
+
+  function guideNext() {
+    var p = state.guidePage;
+    if (p < 3 && !state.guideChecks[p]) {
+      showGuidePrompt(p);
+      return;
+    }
+    if (p < 6) {
+      state.guidePage = p + 1;
+      renderGuide();
+    }
+  }
+  function guidePrev() {
+    if (state.guidePage > 0) {
+      state.guidePage--;
+      renderGuide();
+    }
+  }
+
+  function startCountdown() {
+    if (countId) return;
+    var n = 3;
+    $('#btn-start-count').disabled = true;
+    $('#btn-start-exam').disabled = true;
+    var wc = $('#wait-count-text');
+    wc.hidden = false;
+    wc.textContent = n + '초 뒤에 시험을 시작합니다...';
+    countId = setInterval(function () {
+      n--;
+      if (n > 0) {
+        wc.textContent = n + '초 뒤에 시험을 시작합니다...';
+      } else {
+        clearInterval(countId);
+        countId = null;
+        wc.hidden = true;
+        $('#btn-start-count').disabled = false;
+        $('#btn-start-exam').disabled = false;
+        beginExam();
+      }
+    }, 1000);
+  }
+
+  /* =====================================================================
+     타이머
+     ===================================================================== */
+  function updateTimerDisplay() {
+    var el = $('#t-remain');
+    if (el) el.textContent = fmtTime(state.remaining);
+    var tm = $('#timer-main');
+    if (tm) {
+      var cls = 'timer-pill main';
+      if (state.remaining <= 300) cls += ' danger';
+      else if (state.remaining <= 600) cls += ' low';
+      tm.className = cls;
+    }
+  }
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+  function tickTimer() {
+    if (state.screen !== 'exam') return;
+    if (state.remaining > 0) {
+      state.remaining--;
+      if (state.remaining === 600 && !state.warned10) {
+        state.warned10 = true;
+        openTimeAlert(10, false);
+      }
+      if (state.remaining === 300 && !state.warned5) {
+        state.warned5 = true;
+        openTimeAlert(5, false);
+      }
+      if (state.remaining === 0) {
+        state.timeUp = true;
+        toast('시험 시간이 종료되었습니다. [답안 제출]을 눌러 주세요.');
+      }
+    }
+    updateTimerDisplay();
+  }
+  function startTimer() {
+    stopTimer();
+    state.remaining = LIMIT_SEC;
+    state.timeUp = false;
+    state.warned10 = false;
+    state.warned5 = false;
+    updateTimerDisplay();
+    state.timerId = setInterval(tickTimer, 1000);
+  }
+
+  function openTimeAlert(mins, isPreview) {
+    var desc = mins === 10
+      ? '남은 시간이 10분 남았습니다. 아직 시간이 있으니 고른 답을 다시 확인해 보세요.'
+      : '남은 시간이 5분 남았습니다. 답안을 제출할 준비를 해 주세요.';
+    var h = '<div class="alert-big">' +
+      '<div class="alert-clock">⏰</div>' +
+      '<div class="alert-num">' + mins + '분 남았습니다</div>' +
+      '<p class="alert-desc">' + desc + '</p>' +
+      (isPreview ? '<p class="alert-note">※ 미리보기로 띄운 알림입니다. 실제 시험에서는 시간이 되면 저절로 나타납니다.</p>' : '') +
+      '</div>';
+    openModal({
+      title: isPreview ? '시험 시간 알림 미리보기' : '시험 시간 알림',
+      narrow: true,
+      bodyHtml: h,
+      buttons: [{ label: '확인', cls: 'primary' }]
+    });
+  }
+
+  /* =====================================================================
+     시험 화면 렌더링
+     ===================================================================== */
+  function countAnswered() {
+    var n = 0;
+    for (var i = 0; i < TOTAL_Q; i++) if (state.answers[i] !== null) n++;
+    return n;
+  }
+  function countFlagged() {
+    var n = 0;
+    for (var i = 0; i < TOTAL_Q; i++) if (state.flags[i]) n++;
+    return n;
+  }
+  function pageIndices() {
+    if (state.layout === 1) return [state.current];
+    var s = Math.floor(state.current / 2) * 2;
+    return (s + 1 < TOTAL_Q) ? [s, s + 1] : [s];
+  }
+
+  function qCardHtml(i) {
+    var q = QUESTIONS[i];
+    var sel = state.answers[i];
+    var fl = state.flags[i];
+    var h = '';
+    h += '<section class="q-card' + (i === state.current ? ' current' : '') + '" data-q="' + i + '">';
+    h += '<div class="q-head">';
+    h += '<span class="q-idx">문제 <b>' + (i + 1) + '</b> / ' + TOTAL_Q + '</span>';
+    h += '<span class="q-tag">' + esc(q.tag) + '</span>';
+    if (fl) h += '<span class="q-flag-badge">⚑ 체크됨</span>';
+    h += '<button type="button" class="q-flag-btn' + (fl ? ' on' : '') + '" data-q="' + i + '">' +
+         (fl ? '⚑ 체크 해제' : '⚑ 체크문제') + '</button>';
+    h += '</div>';
+    h += '<div class="q-stem">' + esc(q.stem) + '</div>';
+    h += '<div class="choices">';
+    for (var c = 0; c < 5; c++) {
+      var selected = (sel === c);
+      h += '<button type="button" class="choice' + (selected ? ' selected' : '') + '" data-q="' + i + '" data-c="' + c + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+           '<span class="num">' + CIRC[c] + '</span><span class="txt">' + esc(q.opts[c]) + '</span></button>';
+    }
+    h += '</div></section>';
+    return h;
+  }
+
+  function omrRowHtml(i) {
+    var sel = state.answers[i];
+    var fl = state.flags[i];
+    var h = '<tr class="omr-row' + (i === state.current ? ' current' : '') + '">';
+    h += '<td><button type="button" class="omr-numbtn' + (sel !== null ? ' answered' : '') + '" data-omr-no="' + i + '" aria-label="' + (i + 1) + '번 문제로 이동">' + (i + 1) + '</button></td>';
+    for (var c = 0; c < 5; c++) {
+      var on = (sel === c);
+      h += '<td><button type="button" class="omr-bub' + (on ? ' selected' : '') + '" data-omr-q="' + i + '" data-omr-c="' + c + '" aria-label="' + (i + 1) + '번 ' + CIRC[c] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + CIRC[c] + '</button></td>';
+    }
+    h += '<td><span class="omr-flag' + (fl ? '' : ' none') + '">' + (fl ? '⚑' : '·') + '</span></td>';
+    h += '</tr>';
+    return h;
+  }
+
+  function computeExamHint() {
+    var i = state.current;
+    var ans = state.answers;
+    if (i === 0) {
+      if (ans[0] === null) return '1번 문제입니다. 보기 ①~⑤ 중 하나를 눌러 답을 골라 보세요. (다른 보기를 누르면 답이 바뀝니다.)';
+      return '👍 1번 답을 골랐습니다. 아래 [다음 ▶]을 눌러 2번 문제로 넘어가 보세요.';
+    }
+    if (i === 1) {
+      if (ans[1] === null) return '2번 문제입니다. 먼저 아무 보기나 눌러 답을 고른 뒤, 다른 보기를 눌러 답을 바꿔 보세요.';
+      if (!state.changedAt[1]) return '이제 다른 보기를 눌러 답이 바뀌는지 확인해 보세요.';
+      return '👍 답이 바뀌는 것을 확인했습니다. [다음 ▶]을 눌러 3번 문제로 넘어가 보세요.';
+    }
+    if (i === 2) {
+      if (!state.flags[2]) return '3번 문제입니다. 오른쪽 위 [⚑ 체크문제] 버튼을 눌러 표시해 보세요. 헷갈리는 문제를 표시하는 연습입니다.';
+      if (ans[2] === null) return '👍 체크한 문제는 답안 표기란에 ⚑ 표시가 나타납니다. 이제 보기를 눌러 답을 골라 보세요.';
+      return '👍 체크문제 표시와 답 고르기를 해 보았습니다. [다음 ▶]을 눌러 보세요.';
+    }
+    if (i === 3) {
+      if (!state.tried.fontSizeChanged) return '4번 문제입니다. 위쪽 [글자 크기]에서 [125%]를 눌러 글자가 커지는지 확인해 보세요.';
+      if (!state.tried.layoutChanged) return '이제 위쪽 [화면 배치]에서 [2단 보기]를 눌러 두 문제를 나란히 보여 보세요.';
+      return '👍 글자 크기와 2단 보기를 해 보았습니다. [100%]와 [1단 보기]로 되돌려도 됩니다. [다음 ▶]을 눌러 보세요.';
+    }
+    if (i === 4) {
+      if (ans[4] === null && !state.jumpedBlank[4]) return '5번 문제는 일부러 비워 두는 연습입니다. 아래 [안 푼 문제]를 눌러 이 문제를 찾아와 보세요.';
+      if (ans[4] === null) return '👍 [안 푼 문제]에서 5번을 찾아왔습니다. 이제 보기를 눌러 답을 골라 보세요.';
+      return '👍 5번까지 답했습니다. 아래 [답안 제출]을 눌러 제출 연습을 해 보세요.';
+    }
+    return '보기를 눌러 답을 골라 보세요.';
+  }
+
+  function renderExam() {
+    var pane = $('#pane-exam');
+    if (pane) pane.className = 'pane fs-' + state.fontSize;
+
+    /* 카드 */
+    var qPane = $('#q-pane');
+    if (qPane) qPane.className = 'q-pane' + (state.layout === 2 ? ' two' : '');
+    var idxs = pageIndices();
+    var html = '';
+    for (var i = 0; i < idxs.length; i++) html += qCardHtml(idxs[i]);
+    var cardsWrap = $('#q-cards');
+    cardsWrap.innerHTML = html;
+
+    /* 카드 이벤트 */
+    var cards = cardsWrap.querySelectorAll('.q-card');
+    for (var c = 0; c < cards.length; c++) {
+      (function (card) {
+        card.addEventListener('click', function (e) {
+          var target = e.target;
+          /* 보기·체크 버튼은 자체 처리하므로 카드 클릭(현재 문제 변경)만 처리 */
+          if (hasClass(target, 'choice') || hasClass(target, 'q-flag-btn')) return;
+          setCurrent(parseInt(card.getAttribute('data-q'), 10));
+        });
+      })(cards[c]);
+    }
+    var choices = cardsWrap.querySelectorAll('.choice');
+    for (var k = 0; k < choices.length; k++) {
+      (function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          selectAnswer(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-c'), 10), false);
+        });
+      })(choices[k]);
+    }
+    var flagBtns = cardsWrap.querySelectorAll('.q-flag-btn');
+    for (var f = 0; f < flagBtns.length; f++) {
+      (function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleFlag(parseInt(btn.getAttribute('data-q'), 10));
+        });
+      })(flagBtns[f]);
+    }
+
+    /* OMR */
+    var omrHtml = '';
+    for (var r = 0; r < TOTAL_Q; r++) omrHtml += omrRowHtml(r);
+    var omrBody = $('#omr-body');
+    omrBody.innerHTML = omrHtml;
+    var noBtns = omrBody.querySelectorAll('[data-omr-no]');
+    for (var n = 0; n < noBtns.length; n++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setCurrent(parseInt(btn.getAttribute('data-omr-no'), 10));
+        });
+      })(noBtns[n]);
+    }
+    var bubs = omrBody.querySelectorAll('.omr-bub');
+    for (var b = 0; b < bubs.length; b++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          selectAnswer(parseInt(btn.getAttribute('data-omr-q'), 10), parseInt(btn.getAttribute('data-omr-c'), 10), true);
+        });
+      })(bubs[b]);
+    }
+    var omrWho = $('#omr-who-left');
+    if (omrWho) omrWho.textContent = '좌석 ' + state.seat + ' · ' + state.ident.name;
+    var omrWhoR = $('#omr-who-right');
+    if (omrWhoR) omrWhoR.textContent = '답안 ' + countAnswered() + ' / ' + TOTAL_Q;
+
+    /* 상단 도구 상태 */
+    var fsBtns = $('#seg-fs').querySelectorAll('.seg-btn');
+    for (var a = 0; a < fsBtns.length; a++) {
+      fsBtns[a].classList.toggle('active', parseInt(fsBtns[a].getAttribute('data-fs'), 10) === state.fontSize);
+    }
+    var lyBtns = $('#seg-layout').querySelectorAll('.seg-btn');
+    for (var l = 0; l < lyBtns.length; l++) {
+      lyBtns[l].classList.toggle('active', parseInt(lyBtns[l].getAttribute('data-layout'), 10) === state.layout);
+    }
+    var chipP = $('#chip-progress');
+    if (chipP) {
+      if (state.layout === 1) chipP.textContent = '문제 ' + (state.current + 1) + ' / ' + TOTAL_Q;
+      else chipP.textContent = '문제 ' + (idxs[0] + 1) + (idxs.length > 1 ? '-' + (idxs[1] + 1) : '') + ' / ' + TOTAL_Q;
+    }
+    var chipA = $('#chip-answered');
+    if (chipA) chipA.textContent = '답안 ' + countAnswered() + ' / ' + TOTAL_Q;
+    var chipF = $('#chip-flag');
+    if (chipF) chipF.textContent = '체크 ' + countFlagged();
+
+    /* 하단 버튼 */
+    var prevBtn = $('#btn-prev');
+    var nextBtn = $('#btn-next');
+    if (state.layout === 1) {
+      prevBtn.disabled = (state.current === 0);
+      nextBtn.disabled = (state.current === TOTAL_Q - 1);
+    } else {
+      var s0 = Math.floor(state.current / 2) * 2;
+      prevBtn.disabled = (s0 === 0);
+      nextBtn.disabled = (s0 + 2 >= TOTAL_Q);
+    }
+    $('#btn-all').textContent = '전체 문제 (' + TOTAL_Q + ')';
+    var nf = countFlagged(), nb = TOTAL_Q - countAnswered();
+    var fBtn = $('#btn-flagged');
+    fBtn.textContent = '⚑ 체크 문제 (' + nf + ')';
+    fBtn.classList.toggle('attn', nf > 0);
+    var bBtn = $('#btn-blank');
+    bBtn.textContent = '안 푼 문제 (' + nb + ')';
+    bBtn.classList.toggle('attn', nb > 0);
+
+    /* 안내 말풍선 */
+    var hx = $('#hint-exam');
+    if (hx) hx.textContent = computeExamHint();
+
+    /* 좌석번호 */
+    var seatEl = $('#ex-seat');
+    if (seatEl) seatEl.textContent = state.seat;
+  }
+
+  function hasClass(el, cls) {
+    if (!el || el.nodeType !== 1) return false;
+    return (' ' + el.className + ' ').indexOf(' ' + cls + ' ') > -1;
+  }
+
+  function setCurrent(i) {
+    if (i < 0 || i >= TOTAL_Q) return;
+    if (state.current !== i) {
+      state.current = i;
+      renderExam();
+    }
+  }
+  function goPrev() {
+    if (state.layout === 1) {
+      if (state.current > 0) { state.current--; renderExam(); }
+    } else {
+      var s = Math.floor(state.current / 2) * 2;
+      if (s >= 2) { state.current = s - 2; renderExam(); }
+    }
+  }
+  function goNext() {
+    if (state.layout === 1) {
+      if (state.current < TOTAL_Q - 1) { state.current++; renderExam(); }
+    } else {
+      var s = Math.floor(state.current / 2) * 2;
+      if (s + 2 < TOTAL_Q) { state.current = s + 2; renderExam(); }
+    }
+  }
+
+  function selectAnswer(i, c, fromOmr) {
+    if (fromOmr) state.tried.omrClicked = true;
+    var prev = state.answers[i];
+    if (prev === c) {
+      if (state.current !== i) { state.current = i; renderExam(); }
+      return;
+    }
+    if (prev !== null) {
+      state.tried.answerChanged = true;
+      state.changedAt[i] = true;
+    }
+    state.tried.answerSelected = true;
+    state.answers[i] = c;
+    state.current = i;
+    renderExam();
+  }
+
+  function toggleFlag(i) {
+    state.flags[i] = !state.flags[i];
+    state.tried.flagToggled = true;
+    if (state.current !== i) state.current = i;
+    renderExam();
+  }
+
+  function setFontSize(v) {
+    if (v !== 80 && v !== 100 && v !== 125) return;
+    if (state.fontSize !== v) state.tried.fontSizeChanged = true;
+    state.fontSize = v;
+    renderExam();
+  }
+  function setLayout(v) {
+    if (v !== 1 && v !== 2) return;
+    if (state.layout !== v) state.tried.layoutChanged = true;
+    state.layout = v;
+    renderExam();
+  }
+
+  /* =====================================================================
+     응시자 정보 · 문제 목록 · 답안 제출 모달
+     ===================================================================== */
+  function openCandidateModal() {
+    var h = '<table class="info-table"><tbody>' +
+      '<tr><th>좌석번호</th><td>' + esc(state.seat) + '</td></tr>' +
+      '<tr><th>응시번호</th><td>' + esc(state.ident.applyNo) + '</td></tr>' +
+      '<tr><th>성명</th><td>' + esc(state.ident.name) + '</td></tr>' +
+      '<tr><th>생년월일</th><td>' + esc(state.ident.birth) + '</td></tr>' +
+      '<tr><th>시험 구분</th><td>요양보호사 자격시험 CBT · 연습용 시뮬레이션</td></tr>' +
+      '</tbody></table>' +
+      '<p class="modal-msg" style="margin-top:12px">시험 중에도 위쪽 [응시자 정보] 버튼을 눌러 내 정보를 다시 확인할 수 있습니다.</p>';
+    openModal({ title: '응시자 정보', bodyHtml: h, buttons: [{ label: '닫기', cls: 'primary' }] });
+  }
+
+  function openQuestionList(kind) {
+    var idxs = [];
+    for (var i = 0; i < TOTAL_Q; i++) {
+      if (kind === 'flag' && !state.flags[i]) continue;
+      if (kind === 'blank' && state.answers[i] !== null) continue;
+      idxs.push(i);
+    }
+    var titles = { all: '전체 문제', flag: '체크 문제', blank: '안 푼 문제' };
+    var h = '';
+    if (!idxs.length) {
+      h = '<div class="list-empty">' + (kind === 'flag'
+        ? '아직 체크한 문제가 없습니다.<br>문제 오른쪽 위의 [⚑ 체크문제] 버튼을 눌러 표시해 보세요.'
+        : '안 푼 문제가 없습니다.<br>모든 문제에 답했습니다!') + '</div>';
+    } else {
+      h += '<p class="modal-sub">번호를 누르면 그 문제로 바로 이동합니다.</p><div class="jump-grid">';
+      for (var k = 0; k < idxs.length; k++) {
+        var idx = idxs[k];
+        var ans = state.answers[idx];
+        var fl = state.flags[idx];
+        var cls = 'jump-btn ' + (ans !== null ? 'answered' : 'blank') + (idx === state.current ? ' current' : '');
+        var st = (ans !== null ? ('답함 ' + CIRC[ans]) : '안 풂') + (fl ? ' · ⚑' : '');
+        h += '<button type="button" class="' + cls + '" data-jump="' + idx + '" data-kind="' + kind + '">' +
+             '<span class="jn">' + (idx + 1) + '</span><span class="js">' + st + '</span></button>';
+      }
+      h += '</div>';
+    }
+    openModal({
+      title: titles[kind] + ' (' + idxs.length + ')',
+      bodyHtml: h,
+      wide: (kind === 'all'),
+      buttons: [{ label: '닫기' }]
+    });
+    var jbtns = $('#modal-body').querySelectorAll('.jump-btn');
+    for (var j = 0; j < jbtns.length; j++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          jumpTo(parseInt(btn.getAttribute('data-jump'), 10), btn.getAttribute('data-kind'));
+        });
+      })(jbtns[j]);
+    }
+  }
+
+  function jumpTo(i, kind) {
+    if (kind === 'blank') state.jumpedBlank[i] = true;
+    state.current = i;
+    closeModal();
+    if (state.screen === 'exam') renderExam();
+  }
+
+  function openSubmitModal() {
+    var answered = countAnswered();
+    var unanswered = TOTAL_Q - answered;
+    var flagged = countFlagged();
+    var h = '<div class="sum-grid">' +
+      '<div class="sum-card"><div class="sl">총 문항 수</div><div class="sv">' + TOTAL_Q + '</div></div>' +
+      '<div class="sum-card ok"><div class="sl">푼 문항 수</div><div class="sv">' + answered + '</div></div>' +
+      '<div class="sum-card' + (unanswered > 0 ? ' warn' : '') + '"><div class="sl">안 푼 문항 수</div><div class="sv">' + unanswered + '</div></div>' +
+      '<div class="sum-card' + (flagged > 0 ? ' warn' : '') + '"><div class="sl">체크 문항 수</div><div class="sv">' + flagged + '</div></div>' +
+      '</div>' +
+      '<p class="modal-msg">시험시간 내에는 언제든지 문제풀이 화면으로 돌아갈 수 있습니다.</p>' +
+      (unanswered > 0
+        ? '<p class="modal-warn">⚠ 아직 답하지 않은 문제가 ' + unanswered + '개 있습니다. [다시 풀기 (돌아가기)]를 누른 뒤 아래 [안 푼 문제]에서 확인할 수 있습니다.</p>'
+        : '') +
+      '<p class="modal-small">[최종 제출하기]를 누르면 이번 연습이 끝나고 완료 화면으로 이동합니다.</p>';
+    openModal({
+      title: '답안 제출 확인',
+      bodyHtml: h,
+      wide: true,
+      buttons: [
+        { label: '다시 풀기 (돌아가기)', cls: '' },
+        { label: '최종 제출하기', cls: 'primary', onClick: finishExam }
+      ]
+    });
+  }
+
+  function finishExam() {
+    state.tried.submitted = true;
+    stopTimer();
+    showScreen('done');
+    renderDone();
+  }
+
+  /* =====================================================================
+     완료 화면
+     ===================================================================== */
+  function renderDone() {
+    $('#done-name').textContent = state.ident.name || '수험생';
+    var answered = countAnswered();
+    var flagged = countFlagged();
+    var used = LIMIT_SEC - state.remaining;
+    if (used < 0) used = 0;
+    $('#done-chips').innerHTML =
+      '<span class="done-chip">답한 문항 <b>' + answered + ' / ' + TOTAL_Q + '</b></span>' +
+      '<span class="done-chip">체크한 문제 <b>' + flagged + '개</b></span>' +
+      '<span class="done-chip">사용한 시간 <b>' + fmtTime(used) + '</b></span>';
+
+    var doneCount = 0;
+    var todo = [];
+    var html = '';
+    for (var k = 0; k < CHECKLIST.length; k++) {
+      var it = CHECKLIST[k];
+      var ok = !!state.tried[it.key];
+      if (ok) doneCount++; else todo.push(it.title);
+      html += '<li class="cl-item' + (ok ? ' done' : '') + '">' +
+        '<span class="cl-mark">' + (ok ? '✓' : '') + '</span>' +
+        '<span><b>' + esc(it.title) + '</b><small>' + (ok ? esc(it.desc) : '아직 해 보지 않았어요.') + '</small></span></li>';
+    }
+    $('#done-clist').innerHTML = html;
+    $('#done-cl-count').textContent = doneCount + ' / ' + CHECKLIST.length;
+
+    var nx = '';
+    if (todo.length) {
+      nx += '<h4>아직 안 해 본 조작이 있어요</h4><ul class="next-list">';
+      for (var t = 0; t < todo.length; t++) nx += '<li>' + esc(todo[t]) + '</li>';
+      nx += '</ul><p>[처음부터 다시 연습하기]를 눌러 다시 해 보세요.</p>';
+    } else {
+      nx += '<h4>모든 조작을 해 보았어요! 👏</h4>' +
+        '<p>이제 실제 시험 화면에서도 당황하지 않을 거예요.<br>[처음부터 다시 연습하기]로 몇 번이든 다시 연습할 수 있습니다.</p>';
+    }
+    var bonus = [];
+    if (state.tried.omrClicked) bonus.push('답안 표기란 동그라미로 답 고르기');
+    if (state.tried.timePreview) bonus.push('10분·5분 전 시간 알림 미리보기');
+    if (bonus.length) {
+      nx += '<p class="bonus-line">보너스로 해 본 것: ' + esc(bonus.join(', ')) + '</p>';
+    }
+    $('#done-next').innerHTML = nx;
+  }
+
+  /* =====================================================================
+     시험 시작 · 전체 초기화
+     ===================================================================== */
+  function beginExam() {
+    stopTimer();
+    state.current = 0;
+    showScreen('exam');
+    renderExam();
+    startTimer();
+    tryAutoFullscreen();
+  }
+
+  function resetAll() {
+    stopTimer();
+    cancelCountdown();
+    closeModal();
+
+    state.guidePage = 0;
+    state.guideChecks = [false, false, false];
+    state.current = 0;
+    state.answers = [null, null, null, null, null];
+    state.flags = [false, false, false, false, false];
+    state.changedAt = [false, false, false, false, false];
+    state.jumpedBlank = [false, false, false, false, false];
+    state.fontSize = 100;
+    state.layout = 1;
+    state.remaining = LIMIT_SEC;
+    state.warned10 = false;
+    state.warned5 = false;
+    state.timeUp = false;
+    state.tried = freshTried();
+    state.ident = { applyNo: '2612290001', name: '홍길동', birth: '19600101' };
+
+    $('#in-apply').value = '2612290001';
+    $('#in-name').value = '홍길동';
+    $('#in-birth').value = '19600101';
+    $('#chk-ident').checked = false;
+    $('#chkbox-ident').classList.remove('checked', 'attention');
+    for (var k = 0; k < 3; k++) {
+      var c = document.getElementById('chk-' + k);
+      if (c) c.checked = false;
+      var b = document.getElementById('chkbox-' + k);
+      if (b) b.classList.remove('checked', 'attention');
+    }
+    updateTimerDisplay();
+    renderGuide();
+    showScreen('login');
+  }
+
+  /* =====================================================================
+     키보드
+     ===================================================================== */
+  function onKeyDown(e) {
+    if (e.key === 'Escape') {
+      if (modalOpen) { closeModal(); return; }
+      if (document.fullscreenElement) {
+        userExitedFullscreen = true;
+        try { document.exitFullscreen(); } catch (err) {}
+        return;
+      }
+    }
+    if (modalOpen) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (state.screen === 'exam') {
+      var k = e.key;
+      if (k >= '1' && k <= '5') { e.preventDefault(); selectAnswer(state.current, parseInt(k, 10) - 1, false); return; }
+      if (k === 'ArrowLeft') { e.preventDefault(); goPrev(); return; }
+      if (k === 'ArrowRight') { e.preventDefault(); goNext(); return; }
+      if (k === 'f' || k === 'F') { e.preventDefault(); toggleFlag(state.current); return; }
+      if (k === 'Enter') { e.preventDefault(); goNext(); return; }
+    } else if (state.screen === 'guide') {
+      if (e.key === 'ArrowRight') {
+        var nb = $('#btn-g-next');
+        if (nb && !nb.hidden && !nb.disabled) nb.click();
+      }
+      if (e.key === 'ArrowLeft') {
+        var pb = $('#btn-g-prev');
+        if (pb && !pb.disabled) pb.click();
+      }
+    }
+  }
+
+  /* =====================================================================
+     이벤트 연결 · 초기화
+     ===================================================================== */
+  function bindEvents() {
+    /* 안내 말풍선 · 전체화면 토글 (여러 화면에 있음) */
+    var hintBtns = $all('.js-hint-toggle');
+    for (var h = 0; h < hintBtns.length; h++) on(hintBtns[h], 'click', toggleHint);
+    var fsBtns = $all('.js-fs-toggle');
+    for (var f = 0; f < fsBtns.length; f++) on(fsBtns[f], 'click', toggleFullscreen);
+
+    /* 첫 화면 */
+    on($('#btn-confirm'), 'click', onConfirm);
+    on($('#btn-autofill'), 'click', onAutoFill);
+    on($('#chk-ident'), 'change', syncIdentCheckUI);
+    var loginInputs = ['#in-apply', '#in-name', '#in-birth'];
+    for (var li = 0; li < loginInputs.length; li++) {
+      (function (sel) {
+        on($(sel), 'keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); onConfirm(); }
+        });
+      })(loginInputs[li]);
+    }
+
+    /* 안내 7쪽 */
+    var tabs = $all('.gtab');
+    for (var t = 0; t < tabs.length; t++) {
+      (function (tab) {
+        on(tab, 'click', function () {
+          state.guidePage = parseInt(tab.getAttribute('data-tab'), 10);
+          renderGuide();
+        });
+      })(tabs[t]);
+    }
+    for (var k = 0; k < 3; k++) {
+      (function (idx) {
+        var chk = document.getElementById('chk-' + idx);
+        on(chk, 'change', function () {
+          state.guideChecks[idx] = chk.checked;
+          var box = document.getElementById('chkbox-' + idx);
+          if (box) box.classList.toggle('checked', chk.checked);
+          if (state.guideChecks[0] && state.guideChecks[1] && state.guideChecks[2]) state.tried.guideAll = true;
+          $('#guide-prompt').hidden = true;
+        });
+      })(k);
+    }
+    on($('#btn-g-prev'), 'click', guidePrev);
+    on($('#btn-g-next'), 'click', guideNext);
+    on($('#btn-start-exam'), 'click', beginExam);
+    on($('#btn-start-count'), 'click', startCountdown);
+
+    /* 시험 화면 도구 */
+    var fsSeg = $('#seg-fs').querySelectorAll('.seg-btn');
+    for (var a = 0; a < fsSeg.length; a++) {
+      (function (btn) {
+        on(btn, 'click', function () { setFontSize(parseInt(btn.getAttribute('data-fs'), 10)); });
+      })(fsSeg[a]);
+    }
+    var lySeg = $('#seg-layout').querySelectorAll('.seg-btn');
+    for (var l = 0; l < lySeg.length; l++) {
+      (function (btn) {
+        on(btn, 'click', function () { setLayout(parseInt(btn.getAttribute('data-layout'), 10)); });
+      })(lySeg[l]);
+    }
+    on($('#btn-preview-10'), 'click', function () { state.tried.timePreview = true; openTimeAlert(10, true); });
+    on($('#btn-preview-5'), 'click', function () { state.tried.timePreview = true; openTimeAlert(5, true); });
+    on($('#btn-cand'), 'click', openCandidateModal);
+
+    /* 하단 버튼 */
+    on($('#btn-prev'), 'click', goPrev);
+    on($('#btn-next'), 'click', goNext);
+    on($('#btn-all'), 'click', function () { openQuestionList('all'); });
+    on($('#btn-flagged'), 'click', function () { openQuestionList('flag'); });
+    on($('#btn-blank'), 'click', function () {
+      state.tried.blankOpened = true;
+      openQuestionList('blank');
+    });
+    on($('#btn-submit'), 'click', openSubmitModal);
+
+    /* 완료 화면 */
+    on($('#btn-restart'), 'click', resetAll);
+
+    /* 모달 */
+    on($('#modal-x'), 'click', closeModal);
+    on($('#modal-backdrop'), 'click', function (e) {
+      if (e.target === $('#modal-backdrop')) closeModal();
+    });
+
+    /* 키보드 · 전체화면 · 리사이즈 */
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', function () {
+      fsRequestPending = false;
+      if (!document.fullscreenElement && fsWasActive) userExitedFullscreen = true;
+      fsWasActive = !!document.fullscreenElement;
+      syncFsButtons();
+      fitStage();
+    });
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('orientationchange', function () {
+      fitStage();
+      setTimeout(fitStage, 150);
+      setTimeout(fitStage, 450);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+  }
+
+  function init() {
+    bindEvents();
+    syncHintUI();
+    syncFsButtons();
+    renderGuide();
+    renderExam();
+    updateTimerDisplay();
+    fitStage();
+    armAutoFullscreenOnFirstGesture();
+    tryAutoFullscreen();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
